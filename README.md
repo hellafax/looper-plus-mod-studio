@@ -37,6 +37,8 @@ Adds **independent, click-free recorded loop playback volume**—leaving your li
 
 ## Quick Start (Zero Installs on Windows / macOS / Linux)
 
+> **New to this?** Read the step-by-step, jargon-free **[Easy Setup Guide (`docs/USER_GUIDE.md`)](docs/USER_GUIDE.md)**!
+
 1. **Open `index.html`** in **Microsoft Edge** or **Google Chrome** over `https://` (e.g., GitHub Pages) or `http://localhost` (WebMIDI SysEx requires a secure context).
 2. **Locate your stock `v2.0.0.16` `UpdateImage.rbin`:**
    * **Windows:** After running the official updater, browse directly to:
