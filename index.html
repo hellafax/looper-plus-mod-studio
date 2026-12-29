@@ -331,10 +331,19 @@
         <span class="wizard-title"><span class="wizard-num" id="wizNum2">2</span> Pick Your Stock <code>UpdateImage.rbin</code> File</span>
         <span id="wizFwBadge" class="badge">No File Selected</span>
       </div>
-      <div class="hint" style="font-size:0.86rem;">
-        Click the button below <strong>or drag &amp; drop</strong> your stock <code>UpdateImage.rbin</code> file anywhere on this box. It stays 100% private in your browser and also lets you restore factory stock anytime.
+      <ol class="hint" style="font-size:0.86rem; color:var(--text); margin:6px 0 8px 18px; padding:0; line-height:1.6;">
+        <li>Click <strong>Copy Windows Folder Path</strong> (or use the Mac path below) to locate your stock <code>UpdateImage.rbin</code> file.</li>
+        <li>Click <strong>Choose UpdateImage.rbin</strong> — or <strong>drag &amp; drop</strong> the file anywhere on this box.</li>
+        <li>Wait for the green <strong>Stock v2.0.0.16 Verified</strong> badge. <span class="small">(Stays 100% private in your browser and lets you restore factory stock anytime.)</span></li>
+      </ol>
+      <div class="key-flow" aria-label="Stock firmware selection sequence">
+        <span class="key-pill">Copy Folder Path</span>
+        <span class="key-plus">→</span>
+        <span class="key-pill">Choose UpdateImage.rbin</span>
+        <span class="key-plus">→</span>
+        <span class="key-pill pwr">Stock v2.0.0.16 Verified</span>
       </div>
-      <div class="row" style="margin-top:10px;">
+      <div class="row" style="margin-top:12px;">
         <button id="wizBtnPickFile" class="primary btn-lg">
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
           Choose UpdateImage.rbin
@@ -356,8 +365,20 @@
         <span class="wizard-title"><span class="wizard-num">3</span> Install Loop Volume Mod (or Restore Stock)</span>
         <span class="badge ok">Recovery System Protected</span>
       </div>
-      <div class="hint" style="font-size:0.86rem;">
-        Uses recommended everyday settings: turn the <strong>360° knob</strong> on the Play Screen to adjust recorded loop volume (with a 2-second <code>"LOOP VOL XX%"</code> bar), while live guitar/mic stays at 100%. MIDI <code>CC 7 / 20 / 21</code> also enabled.
+      <ol class="hint" style="font-size:0.86rem; color:var(--text); margin:6px 0 8px 18px; padding:0; line-height:1.6;">
+        <li>Confirm Steps <strong>1</strong> and <strong>2</strong> show green <strong>✓</strong> checkmarks and the yellow acknowledgment box at the top is checked.</li>
+        <li>Click <strong>Install Loop Volume Mod</strong> (or <strong>Restore 100% Factory Original</strong> to undo anytime) and confirm <strong>OK</strong>.</li>
+        <li>Keep USB and power connected until progress reaches <strong>100%</strong> and your pedal restarts into Play Mode.</li>
+      </ol>
+      <div class="key-flow" aria-label="Installation sequence">
+        <span class="key-pill">Install Loop Volume Mod</span>
+        <span class="key-plus">→</span>
+        <span class="key-pill">Wait ~15–20 sec (100%)</span>
+        <span class="key-plus">→</span>
+        <span class="key-pill pwr">Turn Round Dial on Play Screen</span>
+      </div>
+      <div class="small" style="margin-bottom:4px;">
+        Everyday defaults: turning the <strong>Round Dial</strong> on the Play Screen adjusts recorded loop volume (with a 2-second <code>"LOOP VOL XX%"</code> bar) while live guitar/mic stays at 100%. MIDI <code>CC 7 / 20 / 21</code> also enabled.
       </div>
       <div class="row" style="margin-top:12px;">
         <button id="wizBtnInstall" class="success btn-lg" disabled>
@@ -373,7 +394,7 @@
       <div class="small" id="wizStatusText">To unlock installation, please complete: Step 1 (click "Connect &amp; Check Pedal" in UPDATE MODE) → Step 2 (click "Choose UpdateImage.rbin") → check the yellow acknowledgment box above.</div>
       <div class="wiz-done" id="wizDoneBox">
         <strong>🎉 All Done! Your pedal is restarting into Play Mode.</strong><br>
-        You can safely close this browser tab now. Record a loop and turn the round 360° dial to adjust loop playback volume!
+        You can safely close this browser tab now. Record a loop and turn the <strong>Round Dial</strong> on the Play Screen to adjust loop playback volume!
       </div>
     </div>
 
