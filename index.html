@@ -726,18 +726,22 @@
         <div class="fader-box">
           <div class="fader-head"><span>Both Loops (<span id="lblCcBoth">CC 7</span>)</span><span class="mono" id="valCcBoth">100%</span></div>
           <input type="range" id="rngCcBoth" min="0" max="100" value="100">
+          <div class="small" style="margin-top:4px;">Master recorded loop playback level — fades <strong>Track A and Track B together</strong> while your live guitar/mic stays at 100%.</div>
         </div>
       </div>
       <div class="row">
         <div class="fader-box">
           <div class="fader-head"><span>Track A (<span id="lblCcA">CC 20</span>)</span><span class="mono" id="valCcA">100%</span></div>
           <input type="range" id="rngCcA" min="0" max="100" value="100">
+          <div class="small" style="margin-top:4px;">Adjusts <strong>only Track A's</strong> recorded loop volume (handy for balancing rhythm vs. lead in Multi/Sync mode).</div>
         </div>
         <div class="fader-box">
           <div class="fader-head"><span>Track B (<span id="lblCcB">CC 21</span>)</span><span class="mono" id="valCcB">100%</span></div>
           <input type="range" id="rngCcB" min="0" max="100" value="100">
+          <div class="small" style="margin-top:4px;">Adjusts <strong>only Track B's</strong> recorded loop volume without affecting Track A or your live playing.</div>
         </div>
       </div>
+      <div class="small" style="margin-top:2px;">Tip: Make sure the pedal is in normal Play Mode with <code>MIDI → SOURCE = USB</code> and <code>EXT CTRL = ON</code> (or flashed with "Listen to All MIDI Channels &amp; Ports").</div>
     </div>
   </div>
 
