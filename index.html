@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<title>Sheeran Looper+ Mod Studio — Unofficial WebMIDI Patcher &amp; Flasher</title>
+<style>
+  :root {
+    --bg: #0d1017;
+    --panel: #151923;
+    --panel-2: #1c2230;
+    --panel-3: #232a3b;
+    --border: #2c354a;
+    --text: #e9edf5;
+    --muted: #97a1ba;
+    --accent: #4f8cff;
+    --accent-2: #22c55e;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 20px; background: var(--bg); color: var(--text);
+    font-family: var(--sans); line-height: 1.48;
+  }
+  .wrap { max-width: 1140px; margin: 0 auto; }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 12px; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
+  }
+  h1 { margin: 0; font-size: 1.45rem; letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px; }
+  .subtitle { color: var(--muted); font-size: 0.9rem; margin-top: 3px; }
+  .icon { width: 18px; height: 18px; flex-shrink: 0; vertical-align: -3px; }
+  .icon-lg { width: 24px; height: 24px; flex-shrink: 0; }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px;
+    font-size: 0.76rem; font-weight: 600; background: var(--panel-2); border: 1px solid var(--border); color: var(--muted);
+  }
+  .badge.ok { border-color: #166534; background: #052e16; color: #86efac; }
+  .badge.warn { border-color: #92400e; background: #2c1604; color: #fcd34d; }
+  .badge.err { border-color: #991b1b; background: #2b0909; color: #fca5a5; }
+
+  .disclaimer {
+    background: #231707; border: 1px solid #92400e; border-left: 4px solid var(--warn);
+    border-radius: 10px; padding: 14px 16px; margin-bottom: 18px; font-size: 0.88rem;
+  }
+  .disclaimer strong { color: #fde68a; }
+  .disclaimer label {
+    display: flex; align-items: flex-start; gap: 10px; margin-top: 10px;
+    padding-top: 10px; border-top: 1px solid rgba(245, 158, 11, 0.25);
+    cursor: pointer; font-weight: 600; color: #fef3c7;
+  }
+  .disclaimer input[type=checkbox] { width: 17px; height: 17px; margin-top: 2px; accent-color: var(--warn); }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 880px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 18px; margin-bottom: 16px;
+  }
+  .card h2 {
+    margin: 0 0 12px 0; font-size: 1.05rem; display: flex; align-items: center;
+    justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .card h2 .title-left { display: inline-flex; align-items: center; gap: 8px; }
+  .card h3 {
+    margin: 4px 0 8px 0; font-size: 0.94rem; color: var(--text);
+    display: flex; align-items: center; gap: 7px;
+  }
+  .section-box {
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 14px;
+  }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; }
+  .field { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 150px; }
+  .field label { font-size: 0.82rem; color: var(--text); font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+  .hint { font-size: 0.78rem; color: var(--muted); margin: 2px 0 8px 0; }
+
+  select, input[type=number], input[type=text] {
+    background: var(--bg); color: var(--text); border: 1px solid var(--border);
+    border-radius: 6px; padding: 7px 9px; font-size: 0.88rem; font-family: var(--sans);
+  }
+  input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+  .check-row {
+    display: flex; align-items: center; gap: 8px; font-size: 0.88rem; margin: 7px 0; cursor: pointer;
+  }
+  .check-row input { width: 16px; height: 16px; accent-color: var(--accent); flex-shrink: 0; }
+
+  /* CC Row with clean Enable Toggle + Number Input */
+  .cc-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 8px 10px; border-radius: 8px; background: rgba(13,16,23,0.55);
+    border: 1px solid var(--border); margin-bottom: 8px;
+  }
+  .cc-item .cc-meta { flex: 1; min-width: 0; }
+  .cc-item .cc-title { font-size: 0.86rem; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+  .cc-item .cc-sub { font-size: 0.76rem; color: var(--muted); margin-top: 1px; }
+  .cc-item input[type=number] { width: 72px; text-align: center; font-weight: 600; }
+
+  /* Accessible CSS Tooltip (`?` badge) */
+  .tip {
+    position: relative; display: inline-flex; align-items: center; justify-content: center;
+    width: 17px; height: 17px; border-radius: 50%; font-size: 0.72rem; font-weight: 700;
+    background: var(--panel-3); color: #93c5fd; border: 1px solid #3b4b6b;
+    cursor: help; user-select: none; flex-shrink: 0;
+  }
+  .tip:hover .tip-box, .tip:focus .tip-box { opacity: 1; visibility: visible; transform: translateY(0); }
+  .tip-box {
+    position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%) translateY(4px);
+    width: 260px; padding: 9px 11px; border-radius: 8px; background: #0a0d14;
+    border: 1px solid #3b82f6; color: var(--text); font-size: 0.78rem; font-weight: 400;
+    line-height: 1.4; box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+    opacity: 0; visibility: hidden; transition: all 0.15s ease; z-index: 50; pointer-events: none;
+    text-align: left;
+  }
+
+  button {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 7px; padding: 8px 14px; font-size: 0.88rem; font-weight: 600;
+    cursor: pointer; transition: background 0.15s, border-color 0.15s;
+  }
+  button:hover:not(:disabled) { border-color: var(--accent); background: var(--panel-3); }
+  button.primary { background: #1d4ed8; border-color: #3b82f6; color: #fff; }
+  button.primary:hover:not(:disabled) { background: #2563eb; }
+  button.success { background: #15803d; border-color: #22c55e; color: #fff; }
+  button.success:hover:not(:disabled) { background: #16a34a; }
+  button.danger { background: #991b1b; border-color: #ef4444; color: #fff; }
+  button.danger:hover:not(:disabled) { background: #b91c1c; }
+  button:disabled { opacity: 0.42; cursor: not-allowed; }
+
+  .dropzone {
+    border: 2px dashed var(--border); border-radius: 10px; padding: 18px;
+    text-align: center; background: var(--panel-2); cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .dropzone.drag { border-color: var(--accent); background: #1c2640; }
+  .dropzone p { margin: 4px 0; font-size: 0.85rem; color: var(--muted); }
+
+  .stage-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+  @media (max-width: 720px) { .stage-tabs { grid-template-columns: 1fr 1fr; } }
+  .stage-btn {
+    display: block; text-align: left; padding: 11px; border-radius: 9px; background: var(--panel-2);
+    border: 1px solid var(--border); cursor: pointer;
+  }
+  .stage-btn.active { border-color: var(--accent); background: #182544; box-shadow: inset 0 0 0 1px rgba(79,140,255,0.4); }
+  .stage-btn .t { font-weight: 700; font-size: 0.86rem; color: var(--text); display: block; }
+  .stage-btn .d { font-size: 0.76rem; color: var(--muted); display: block; margin-top: 3px; font-weight: 400; }
+
+  .progress-wrap {
+    width: 100%; height: 12px; background: var(--panel-2); border: 1px solid var(--border);
+    border-radius: 999px; overflow: hidden; margin: 10px 0 6px 0;
+  }
+  .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #3b82f6, #22c55e); transition: width 0.1s; }
+
+  .kv { display: grid; grid-template-columns: 155px 1fr; gap: 4px 10px; font-size: 0.83rem; }
+  .kv .k { color: var(--muted); }
+  .kv .v { font-family: var(--mono); word-break: break-all; }
+
+  details.tech {
+    margin: 12px 0; background: var(--panel-2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 9px 12px; font-size: 0.84rem;
+  }
+  details.tech summary { cursor: pointer; font-weight: 600; color: var(--muted); user-select: none; }
+  details.tech[open] summary { margin-bottom: 8px; color: var(--text); }
+
+  .recovery-box {
+    background: #1a1216; border: 1px solid #7f1d1d; border-radius: 9px; padding: 12px 14px; font-size: 0.84rem;
+  }
+  .recovery-box ul { margin: 6px 0 0 18px; padding: 0; }
+  .recovery-box li { margin-bottom: 5px; }
+
+  pre.log {
+    background: #090b10; border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px; height: 210px; overflow: auto; font-family: var(--mono);
+    font-size: 0.78rem; margin: 0; white-space: pre-wrap; color: #cbd5e1;
+  }
+  .fader-box {
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 9px;
+    padding: 12px; flex: 1; min-width: 180px;
+  }
+  .fader-head { display: flex; justify-content: space-between; font-size: 0.84rem; font-weight: 600; margin-bottom: 6px; }
+  .mono { font-family: var(--mono); }
+  .small { font-size: 0.8rem; color: var(--muted); }
+  .pill-val {
+    display: inline-block; padding: 2px 8px; border-radius: 6px; background: var(--bg);
+    border: 1px solid var(--border); font-family: var(--mono); font-size: 0.8rem; color: #93c5fd;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>
+        <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="#4f8cff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="14" r="2.2"/><circle cx="16" cy="14" r="2.2"/><line x1="7" y1="8" x2="17" y2="8"/>
+        </svg>
+        Sheeran Looper+ Mod Studio
+        <span class="badge">WebMIDI v1.6</span>
+      </h1>
+      <div class="subtitle">Independent Loop Playback Volume — Local Browser Patcher, Dry-Run Probe &amp; Stock Recovery</div>
+    </div>
+    <div id="midiStatusBadge" class="badge warn">USB-MIDI: Not Connected</div>
+  </header>
+
+  <!-- LEGAL / SAFETY DISCLAIMER -->
+  <div class="disclaimer">
+    <strong>
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      UNOFFICIAL COMMUNITY TOOL — NO WARRANTY / USE AT YOUR OWN RISK:
+    </strong>
+    This utility is an independent hobbyist project created <strong>without permission, affiliation, or endorsement from Sheeran Loopers, inMusic Brands, or HeadRush</strong>.
+    Modifying device firmware is provided <strong>"AS IS" with NO WARRANTY of any kind</strong> and may void your manufacturer warranty or cause unexpected behavior.
+    <br><br>
+    <strong>Safety Guarantees:</strong>
+    (1) No proprietary firmware is bundled — your stock firmware file stays 100% local in your browser.
+    (2) Only <strong>Region 1 (Application)</strong> is ever flashed — <strong>Region 0 (Secondary Bootloader) is never touched</strong>.
+    (3) Always use a <strong>9V DC wall power supply</strong> (never AA batteries) and a direct USB cable.
+    <label>
+      <input type="checkbox" id="chkAcceptRisk">
+      I understand this is an unofficial mod without manufacturer permission, provided with no warranty, and I accept all risk before unlocking flashing.
+    </label>
+  </div>
+
+  <!-- TOP ROW: MIDI CONNECTION + STOCK FIRMWARE LOADER -->
+  <div class="grid">
+    <!-- 1. WEBMIDI & DRY-RUN PROBE -->
+    <div class="card">
+      <h2>
+        <span class="title-left">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#4f8cff" stroke-width="2"><path d="M12 2v10"/><path d="M8 6l4-4 4 4"/><rect x="4" y="12" width="16" height="8" rx="2"/><circle cx="9" cy="16" r="1"/><circle cx="15" cy="16" r="1"/></svg>
+          1. Connect Pedal &amp; Dry-Run Probe
+        </span>
+        <span id="pedalModeBadge" class="badge">Not Probed</span>
+      </h2>
+      <div class="row">
+        <button id="btnConnectMidi" class="primary">Connect USB-MIDI</button>
+        <button id="btnDisconnectMidi" disabled>Disconnect</button>
+        <button id="btnRefreshMidi" disabled>Refresh Ports</button>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="selMidiOut">MIDI Output (To Pedal)</label>
+          <select id="selMidiOut"></select>
+        </div>
+        <div class="field">
+          <label for="selMidiIn">MIDI Input (From Pedal)</label>
+          <select id="selMidiIn"></select>
+        </div>
+      </div>
+      <div class="row">
+        <button id="btnProbe" class="success" disabled>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          Run Read-Only Dry-Run Probe
+        </button>
+        <button id="btnRebootBl" disabled title="Sends SysEx 0x72 if pedal is in normal App mode">Reboot to Update Mode</button>
+        <button id="btnExitUpdate" disabled title="Reboots pedal cleanly back into normal Play Mode without flashing">Exit Update Mode</button>
+      </div>
+      <div class="kv" id="probeInfo">
+        <div class="k">Device / Model</div><div class="v" id="piModel">—</div>
+        <div class="k">Peripheral ID</div><div class="v" id="piPerip">—</div>
+        <div class="k">Serial Number</div><div class="v" id="piSerial">—</div>
+        <div class="k">Region 0 (Boot)</div><div class="v" id="piReg0">—</div>
+        <div class="k">Region 1 (App)</div><div class="v" id="piReg1">—</div>
+      </div>
+    </div>
+
+    <!-- 2. STOCK FIRMWARE LOADER -->
+    <div class="card">
+      <h2>
+        <span class="title-left">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#4f8cff" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          2. Load Your Stock Firmware
+          <span class="tip" tabindex="0">?
+            <span class="tip-box">For copyright reasons, this tool cannot include Sheeran Loopers' firmware. Loading your own stock v2.0.0.16 file lets your browser apply our tiny volume patch locally AND keeps an exact stock copy ready for 1-click rollback.</span>
+          </span>
+        </span>
+        <span id="fwBadge" class="badge">No File Loaded</span>
+      </h2>
+      <div class="dropzone" id="dropzone">
+        <strong>Drop <code>UpdateImage.rbin</code> or <code>FirmwareFile</code> here</strong>
+        <p>or click to browse — processed 100% locally in your browser (never uploaded)</p>
+        <input type="file" id="fileInput" style="display:none">
+      </div>
+      <details class="tech" style="margin-top:10px; margin-bottom:10px;">
+        <summary>Where do I find <code>UpdateImage.rbin</code> / <code>FirmwareFile</code>?</summary>
+        <div class="small" style="line-height:1.5;">
+          • <strong>Windows:</strong> After installing the official <code>v2.0.0.16</code> updater, browse directly to:<br>
+          &nbsp;&nbsp;<code>C:\Program Files (x86)\Sheeran\Looper + Firmware Updater\UpdateImage.rbin</code><br>
+          • <strong>macOS:</strong> Right-click <code>Sheeran Looper+ Firmware Updater.app</code> → <em>Show Package Contents</em> → <code>Contents/Resources/UpdateImage.rbin</code>.<br>
+          • <strong>Auto-Scan:</strong> You can also drop <code>FirmwareFile</code> or any uncompressed container holding <code>!Rbn</code>.
+        </div>
+      </details>
+      <div class="kv">
+        <div class="k">File Name / Size</div><div class="v" id="fwFile">—</div>
+        <div class="k">Region 0 (Protected)</div><div class="v" id="fwReg0">—</div>
+        <div class="k">Region 1 (Target)</div><div class="v" id="fwReg1">—</div>
+        <div class="k">Verification</div><div class="v" id="fwHooks">—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. PROGRESSIVE STAGE SELECTOR & BROWSER-EDITABLE CONFIG -->
+  <div class="card">
+    <h2>
+      <span class="title-left">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#4f8cff" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+        3. Choose Stage &amp; Customize Controls
+      </span>
+      <span id="patchCrcBadge" class="badge">Waiting for stock firmware</span>
+    </h2>
+
+    <div class="stage-tabs" id="stageTabs">
+      <button class="stage-btn" data-stage="dryrun">
+        <span class="t">Stage 0: Dry-Run</span>
+        <span class="d">Read-only probe only. Zero flash writes.</span>
+      </button>
+      <button class="stage-btn" data-stage="stage1a">
+        <span class="t">Stage 1A: MIDI Volume PoC</span>
+        <span class="d">Smallest test: adds MIDI volume control only. Pedal UI untouched.</span>
+      </button>
+      <button class="stage-btn active" data-stage="stage1b">
+        <span class="t">Stage 1B: Knob + MIDI</span>
+        <span class="d">Turn the main 360° knob on the play screen to adjust loop volume + LCD banner.</span>
+      </button>
+      <button class="stage-btn" data-stage="release">
+        <span class="t">Final Release Preset</span>
+        <span class="d">Recommended everyday defaults (Knob + LCD banner + MIDI CC 7/20/21).</span>
+      </button>
+    </div>
+
+    <div class="grid" id="configPanel">
+      <!-- LEFT: MIDI CC CONTROLS -->
+      <div class="section-box">
+        <h3>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#4f8cff" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="12" r="1"/><circle cx="12" cy="8" r="1"/><circle cx="16" cy="12" r="1"/><circle cx="9.5" cy="9.5" r="1"/><circle cx="14.5" cy="9.5" r="1"/></svg>
+          External MIDI Volume Control (MIDI CC)
+          <span class="tip" tabindex="0">?
+            <span class="tip-box"><strong>What is MIDI CC?</strong> "Control Change" messages let an external MIDI expression pedal, MIDI footswitch, or computer DAW smoothly control your loop playback volume (0%–100%) hands-free while your live guitar/mic stays at full volume.</span>
+          </span>
+        </h3>
+        <div class="hint">Control recorded loop playback volume hands-free from a MIDI pedal, controller, or DAW (over USB or MIDI IN).</div>
+
+        <label class="check-row">
+          <input type="checkbox" id="cfgMidiEn" checked>
+          <span><strong>Enable MIDI Loop Volume Control</strong></span>
+        </label>
+
+        <div class="cc-item">
+          <input type="checkbox" id="enCcBoth" checked title="Enable Both Loops MIDI CC">
+          <div class="cc-meta">
+            <div class="cc-title">
+              Both Loops Volume (Track A + B)
+              <span class="tip" tabindex="0">?
+                <span class="tip-box">Adjusts the playback volume of BOTH Loop A and Loop B together. <strong>CC 7</strong> is the universal MIDI "Channel Volume" standard supported by almost every expression pedal and DAW.</span>
+              </span>
+            </div>
+            <div class="cc-sub">Standard MIDI Volume is <code>CC 7</code></div>
+          </div>
+          <input type="number" id="cfgCcBoth" min="0" max="119" value="7" aria-label="Both Loops CC Number">
+        </div>
+
+        <div class="cc-item">
+          <input type="checkbox" id="enCcA" checked title="Enable Loop A MIDI CC">
+          <div class="cc-meta">
+            <div class="cc-title">
+              Track A Volume Only
+              <span class="tip" tabindex="0">?
+                <span class="tip-box">Independently adjusts just Track A's recorded loop playback volume without changing Track B or your live dry guitar/mic. Great for balancing rhythm vs. lead tracks in Multi/Sync mode.</span>
+              </span>
+            </div>
+            <div class="cc-sub">Default: <code>CC 20</code> (general-purpose CC)</div>
+          </div>
+          <input type="number" id="cfgCcA" min="0" max="119" value="20" aria-label="Loop A CC Number">
+        </div>
+
+        <div class="cc-item">
+          <input type="checkbox" id="enCcB" checked title="Enable Loop B MIDI CC">
+          <div class="cc-meta">
+            <div class="cc-title">
+              Track B Volume Only
+              <span class="tip" tabindex="0">?
+                <span class="tip-box">Independently adjusts just Track B's recorded loop playback volume without changing Track A or your live dry guitar/mic.</span>
+              </span>
+            </div>
+            <div class="cc-sub">Default: <code>CC 21</code> (general-purpose CC)</div>
+          </div>
+          <input type="number" id="cfgCcB" min="0" max="119" value="21" aria-label="Loop B CC Number">
+        </div>
+
+        <label class="check-row" style="margin-top:10px;">
+          <input type="checkbox" id="cfgMidiOmni">
+          <span>Listen to All MIDI Channels &amp; Ports (Ignore Pedal MIDI Filter)</span>
+          <span class="tip" tabindex="0">?
+            <span class="tip-box"><strong>Unchecked (Recommended):</strong> Follows the pedal's built-in <em>MIDI &gt; Source / Channel / Ext Ctrl</em> menu settings.<br><strong>Checked:</strong> Accepts volume CCs from any MIDI channel and both USB &amp; DIN MIDI—handy for quick testing.</span>
+          </span>
+        </label>
+      </div>
+
+      <!-- RIGHT: PEDAL 360° KNOB & DISPLAY -->
+      <div class="section-box">
+        <h3>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#4f8cff" stroke-width="2"><circle cx="12" cy="12" r="8"/><line x1="12" y1="12" x2="16" y2="8"/></svg>
+          On-Pedal 360° Knob &amp; Screen (Stage 1B / Release)
+          <span class="tip" tabindex="0">?
+            <span class="tip-box">On stock firmware, turning the 360° navigation knob on the main Play screen does nothing. Stage 1B repurposes it as a live <strong>Loop Playback Volume</strong> knob (short-press and long-press Menu still work normally!).</span>
+          </span>
+        </h3>
+        <div class="hint">Turn the 360° navigation knob right on the play screen to fade recorded loops down or up while your live playing stays at 100%.</div>
+
+        <label class="check-row">
+          <input type="checkbox" id="cfgEncEn" checked>
+          <span><strong>Enable 360° Knob Loop Volume on Play Screen</strong></span>
+        </label>
+        <label class="check-row">
+          <input type="checkbox" id="cfgEncInv">
+          <span>Reverse Knob Direction (Turn left to make loops louder)</span>
+        </label>
+        <label class="check-row">
+          <input type="checkbox" id="cfgOsdEn" checked>
+          <span>Show <code>"LOOP VOL XX%"</code> pop-up bar on pedal LCD</span>
+        </label>
+
+        <div class="field" style="margin-top:10px;">
+          <label for="cfgEncStep">
+            Knob Turn Speed (per click)
+            <span class="tip" tabindex="0">?
+              <span class="tip-box">How much the loop volume changes with each physical click (detent) of the 360° knob. <strong>4</strong> is a sweet spot (~3% per click, ~32 clicks from 0% to 100%). Higher = faster sweeps; lower = finer control.</span>
+            </span>
+            <span class="pill-val" id="lblStepHuman">4 (~32 clicks, ~3%/click)</span>
+          </label>
+          <input type="range" id="cfgEncStep" min="1" max="16" value="4">
+        </div>
+
+        <div class="field" style="margin-top:10px;">
+          <label for="cfgInitVolPct">
+            Startup Loop Volume
+            <span class="tip" tabindex="0">?
+              <span class="tip-box">The loop playback volume automatically set each time the pedal powers on. <strong>100%</strong> matches stock unity gain (0 dB); e.g., <strong>75%</strong> starts your recorded loops slightly tucked under your live guitar.</span>
+            </span>
+            <span class="pill-val" id="lblInitVolPct">100%</span>
+          </label>
+          <input type="range" id="cfgInitVolPct" min="0" max="100" value="100">
+        </div>
+
+        <div class="field" style="margin-top:10px;">
+          <label for="cfgOsdSecs">
+            On-Screen Banner Auto-Hide
+            <span class="tip" tabindex="0">?
+              <span class="tip-box">How many seconds the "LOOP VOL XX%" status bar stays visible on the pedal's LCD after you stop turning the knob before automatically hiding.</span>
+            </span>
+            <span class="pill-val" id="lblOsdSecs">2 sec</span>
+          </label>
+          <input type="range" id="cfgOsdSecs" min="1" max="10" value="2">
+        </div>
+      </div>
+    </div>
+
+    <!-- COLLAPSIBLE TECHNICAL / DIFF PREVIEW -->
+    <details class="tech">
+      <summary>Technical Details &amp; CRC-32 Preview (for advanced users)</summary>
+      <div class="kv">
+        <div class="k">Active Stage</div><div class="v" id="sumStage">—</div>
+        <div class="k">Target Regions</div><div class="v" style="color:#86efac;">Region 1 ONLY (Application 0x60045000) — Region 0 Bootloader UNTOUCHED</div>
+        <div class="k">Patch Hooks</div><div class="v" id="sumHooks">—</div>
+        <div class="k">PATCH_CFG (16 B)</div><div class="v" id="sumCfgHex">—</div>
+        <div class="k">Patched Region 1 CRC</div><div class="v" id="sumCrc">—</div>
+      </div>
+    </details>
+
+    <div class="row">
+      <button id="btnFlashPatched" class="primary" disabled>
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        Flash Patched Region 1 via USB-MIDI
+      </button>
+      <button id="btnDownloadPatched" disabled>
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download Patched .rbin
+      </button>
+      <button id="btnCancelFlash" disabled>Abort Transfer</button>
+    </div>
+
+    <div class="progress-wrap"><div class="progress-bar" id="flashProgress"></div></div>
+    <div class="small" id="flashStatusText">Idle — connect USB-MIDI, run Dry-Run Probe, and load your stock firmware first.</div>
+  </div>
+
+  <!-- 4. FAILSAFE RECOVERY + 5. LIVE MIDI CC TESTER -->
+  <div class="grid">
+    <div class="card">
+      <h2>
+        <span class="title-left">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          4. Failsafe &amp; Stock Recovery
+        </span>
+        <span class="badge ok">Bootloader Protected</span>
+      </h2>
+      <div class="row">
+        <button id="btnFlashStock" class="danger" disabled>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+          1-Click Restore Stock Region 1
+        </button>
+        <button id="btnDownloadStock" disabled>Download Stock .rbin</button>
+      </div>
+      <div class="recovery-box">
+        <strong>Hardware Recovery Procedure (Always Available):</strong>
+        <ul>
+          <li>Unplug 9V DC power.</li>
+          <li>Hold <strong>Encoder Push + Footswitch 1 (Left) + Footswitch 2 (Right)</strong> together while plugging in 9V DC power.</li>
+          <li>Release once the screen shows <strong>UPDATE MODE</strong> (the Secondary Bootloader is write-protected below <code>0x6002D000</code> and cannot be overwritten).</li>
+          <li>Click <strong>Run Read-Only Dry-Run Probe</strong>, then click <strong>1-Click Restore Stock Region 1</strong> — or run the official <em>Sheeran Looper+ Firmware Updater</em> anytime.</li>
+          <li><strong style="color:#fca5a5;">CAUTION:</strong> Do <strong>NOT</strong> hold <em>Encoder Push + FS 2</em> alone at power-up (that enters Factory Reformat).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span class="title-left">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#4f8cff" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          5. Live Loop Volume Tester (USB-MIDI)
+        </span>
+        <span class="badge">App Mode</span>
+      </h2>
+      <div class="row">
+        <div class="field" style="max-width:160px;">
+          <label for="testMidiCh">Send MIDI Channel</label>
+          <select id="testMidiCh"></select>
+        </div>
+        <div class="small">After flashing &amp; rebooting into Play Mode, drag these sliders to test live loop volume over USB—no DAW or MIDI pedal required.</div>
+      </div>
+      <div class="row">
+        <div class="fader-box">
+          <div class="fader-head"><span>Both Loops (<span id="lblCcBoth">CC 7</span>)</span><span class="mono" id="valCcBoth">100%</span></div>
+          <input type="range" id="rngCcBoth" min="0" max="100" value="100">
+        </div>
+      </div>
+      <div class="row">
+        <div class="fader-box">
+          <div class="fader-head"><span>Track A (<span id="lblCcA">CC 20</span>)</span><span class="mono" id="valCcA">100%</span></div>
+          <input type="range" id="rngCcA" min="0" max="100" value="100">
+        </div>
+        <div class="fader-box">
+          <div class="fader-head"><span>Track B (<span id="lblCcB">CC 21</span>)</span><span class="mono" id="valCcB">100%</span></div>
+          <input type="range" id="rngCcB" min="0" max="100" value="100">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. ACTIVITY LOG -->
+  <div class="card">
+    <h2>
+      <span class="title-left">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#97a1ba" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+        6. Protocol &amp; Activity Log
+      </span>
+      <button id="btnClearLog" style="padding:4px 10px; font-size:0.78rem;">Clear Log</button>
+    </h2>
+    <pre class="log" id="logBox"></pre>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // VERIFIED CONSTANTS FOR SHEERAN LOOPER+ v2.0.0.16 (REGION 1)
+  // Assembled & Capstone-verified via tools/build_patch_blob.py
+  // =========================================================================
+  const EXPECTED_PERIPHERAL_ID = 0x0763001E;
+  const EXPECTED_APP_BASE = 0x60045000;
+  const EXPECTED_APP_LEN = 757040;
+  const EXPECTED_APP_CRC = 0xC2595026;
+
+  // Offsets inside app.bin (Region 1 payload)
+  const OFF_CAVE_CFG  = 0x71C34; // Flash 0x600B6C34 (16-byte PATCH_CFG)
+  const OFF_CAVE_CODE = 0x71C44; // Flash 0x600B6C44 (488-byte Thumb-2 blob + literals)
+  const OFF_MIDI_HOOK = 0xB19C8; // OCRAM 0x2023F1C8 (FUN_2023f1c8, 8 bytes)
+  const OFF_TICK_VTBL = 0xB6E94; // OCRAM 0x20244694 (CPagePerformance::vtable[5], 4 bytes)
+  const OFF_ENC_VTBL  = 0xB6EA0; // OCRAM 0x202446A0 (CPagePerformance::vtable[8], 4 bytes)
+  const OFF_TICK_CALL = 0x8CFE0; // OCRAM 0x2021A7E0 (BL FUN_20217278 in main UI loop, 4 bytes)
+  const OFF_TICK_STUB = 0x899A8; // OCRAM 0x202171A8 (repurposed 8-byte stub -> tick_handler trampoline)
+
+  // Stock bytes verified before patching
+  const STOCK_MIDI_BYTES = [0x00, 0x20, 0x70, 0x47, 0x00, 0x00, 0x00, 0x00];
+  const STOCK_TICK_CALL  = [0xFC, 0xF7, 0x4A, 0xFD]; // bl #0x20217278
+  const STOCK_TICK_STUB  = [0x01, 0x20, 0x70, 0x47, 0x00, 0x00, 0x00, 0x00];
+  const STOCK_TICK_PTR   = 0x20217279;
+  const STOCK_ENC_PTR    = 0x202171A9;
+
+  // Patched entry points (Thumb bit set)
+  const PATCH_MIDI_TRAMPOLINE = [0xDF, 0xF8, 0x00, 0xF0, 0x45, 0x6C, 0x0B, 0x60];
+  const PATCH_TICK_CALL       = [0xFC, 0xF7, 0xE2, 0xFC]; // bl #0x202171A8
+  const PATCH_TICK_TRAMPOLINE = [0xDF, 0xF8, 0x00, 0xF0, 0x89, 0x6D, 0x0B, 0x60]; // -> 0x600B6D89
+  const PATCH_ENC_PTR         = 0x600B6CB5;
+  const PATCH_TICK_PTR        = 0x600B6D89;
+
+  // Capstone-verified 488-byte Thumb-2 machine code + literal pool @ 0x600B6C44
+  const PATCH_CODE_HEX =
+    "f0b46c4c657815f0010f2dd015f0080f0bd1694ef778002f26d137788f4223d17778002f01d097421ed1" +
+    "049d05f07f05624e6f00f65b624fa07883420bd13e807e806048604902688a4202d00160002242710571" +
+    "08e0e078834201d13e8003e02079834200d17e800020f0bc704700bff8b504464f4d6e7816f0020f60d0" +
+    "514f3868514a904206d03a60a87900f07f0038710020787116f0100f00d049426a795143387940180028" +
+    "00da00207f2800dd7f20387141494200895a414a1180518016f0040f3cd0642148433f307f21b0fbf1f0" +
+    "04f690563d4931603d497160202131726422b0fbf2f14a43801a002901d1202301e00b1c303373720a22" +
+    "b0fbf2f35a43801a002903d1002b01d1202201e01a1c3032b2723030f0722520307300207073c4f87c6d" +
+    "204601212a4b9847d4f8780d294b98470120787128490868b8600120f8bdf8b504461a4d1e4f38681e49" +
+    "88420cd03960a87900f07f0038710021797116494200895a154a11805180787900281ad019490868b968" +
+    "401a184a11680822b1fbf2f1ea79002a00d102225143884206d300207871204600210d4b984703e02046" +
+    "01210b4b984720460d4b9847f8bd00bf346c0b6010000020d2ea0200fe310020e017252031564c534c4f" +
+    "4f5020564f4c29742120d900222024c01e40c000002079722120";
+
+  // =========================================================================
+  // STATE
+  // =========================================================================
+  let midiAccess = null;
+  let midiOut = null;
+  let midiIn = null;
+  let probedDevice = null;
+  let stockData = null;
+  let currentStage = 'stage1b';
+  let flashing = false;
+  let abortRequested = false;
+  let sysexWaiters = [];
+  let lastCcSent = {};
+  let ccThrottleTimers = {};
+
+  // =========================================================================
+  // UTILITIES: CRC-32, HEX, 7-BIT SYSEX PACK/UNPACK, RBIN PARSE/PACK
+  // =========================================================================
+  const CRC_TABLE = (() => {
+    const t = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      t[i] = c >>> 0;
+    }
+    return t;
+  })();
+
+  function crc32(bytes) {
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function hex32(n) { return '0x' + (n >>> 0).toString(16).toUpperCase().padStart(8, '0'); }
+  function hexBytes(arr) { return Array.from(arr, b => b.toString(16).toUpperCase().padStart(2, '0')).join(' '); }
+  function hexToBytes(hex) {
+    const out = new Uint8Array(hex.length / 2);
+    for (let i = 0; i < out.length; i++) out[i] = parseInt(hex.substr(i * 2, 2), 16);
+    return out;
+  }
+  function u32le(buf, off) {
+    return (buf[off] | (buf[off + 1] << 8) | (buf[off + 2] << 16) | (buf[off + 3] << 24)) >>> 0;
+  }
+  function writeU32le(buf, off, val) {
+    buf[off] = val & 0xFF;
+    buf[off + 1] = (val >>> 8) & 0xFF;
+    buf[off + 2] = (val >>> 16) & 0xFF;
+    buf[off + 3] = (val >>> 24) & 0xFF;
+  }
+  function fmtVersion(v) {
+    return `${(v >>> 24) & 0xFF}.${(v >>> 16) & 0xFF}.${(v >>> 8) & 0xFF}.${v & 0xFF}`;
+  }
+  function pctToMidi(pct) { return Math.max(0, Math.min(127, Math.round((pct * 127) / 100))); }
+
+  // Exact 7-bit packing matching bootloader FUN_60016f50 & 0x60012df2
+  function pack7Bit(raw) {
+    const out = [];
+    for (let i = 0; i < raw.length; i += 7) {
+      const n = Math.min(7, raw.length - i);
+      let msb = 0;
+      for (let k = 0; k < n; k++) {
+        if (raw[i + k] & 0x80) msb |= (1 << k);
+      }
+      out.push(msb & 0x7F);
+      for (let k = 0; k < n; k++) out.push(raw[i + k] & 0x7F);
+    }
+    return new Uint8Array(out);
+  }
+
+  function unpack7Bit(packed) {
+    const out = [];
+    let i = 0;
+    while (i < packed.length) {
+      const msb = packed[i++];
+      for (let k = 0; k < 7 && i < packed.length; k++) {
+        const d = packed[i++];
+        const hi = ((msb << (7 - k)) & 0x80);
+        out.push(hi | d);
+      }
+    }
+    return new Uint8Array(out);
+  }
+
+  // Locate "!Rbn" magic anywhere in an uploaded file (supports raw FirmwareFile or uncompressed wrappers)
+  function findRbinOffset(bytes) {
+    for (let i = 0; i <= bytes.length - 68; i++) {
+      if (bytes[i] === 0x21 && bytes[i + 1] === 0x52 && bytes[i + 2] === 0x62 && bytes[i + 3] === 0x6E) {
+        const pid = u32le(bytes, i + 36);
+        const chunk = u32le(bytes, i + 60);
+        if (pid === EXPECTED_PERIPHERAL_ID && chunk >= 84 && i + chunk <= bytes.length) {
+          return i;
+        }
+      }
+    }
+    return -1;
+  }
+
+  function parseRbin(bytes) {
+    const regions = [];
+    let off = 0;
+    // Auto-scan if file doesn't start directly with "!Rbn"
+    if (bytes.length >= 68 && !(bytes[0] === 0x21 && bytes[1] === 0x52 && bytes[2] === 0x62 && bytes[3] === 0x6E)) {
+      const found = findRbinOffset(bytes);
+      if (found < 0) throw new Error('No Sheeran Looper+ (!Rbn) firmware found in this file.');
+      off = found;
+    }
+    while (off + 68 <= bytes.length) {
+      if (bytes[off] !== 0x21 || bytes[off + 1] !== 0x52 || bytes[off + 2] !== 0x62 || bytes[off + 3] !== 0x6E) {
+        if (regions.length > 0) break;
+        throw new Error(`Bad RBIN magic @ 0x${off.toString(16)}`);
+      }
+      const copyrightBytes = bytes.slice(off + 4, off + 36);
+      const peripheralId = u32le(bytes, off + 36);
+      const regionIndex = u32le(bytes, off + 40);
+      const versionU32 = u32le(bytes, off + 44);
+      const baseAddr = u32le(bytes, off + 48);
+      const dataSize = u32le(bytes, off + 52);
+      const regionCrc = u32le(bytes, off + 56);
+      const totalChunkSize = u32le(bytes, off + 60);
+      const numSections = u32le(bytes, off + 64);
+      if (off + totalChunkSize > bytes.length || numSections !== 1) {
+        throw new Error(`Unsupported RBIN region ${regionIndex} layout (sections=${numSections})`);
+      }
+      const sAddr = u32le(bytes, off + 68);
+      const sLen = u32le(bytes, off + 72);
+      const sCrc = u32le(bytes, off + 76);
+      const sRelOff = u32le(bytes, off + 80);
+      const payload = bytes.slice(off + sRelOff, off + sRelOff + sLen);
+      const calcCrc = crc32(payload);
+      regions.push({
+        copyrightBytes, peripheralId, regionIndex, versionU32, versionStr: fmtVersion(versionU32),
+        baseAddr, dataSize, regionCrc, totalChunkSize, sAddr, sLen, sCrc, calcCrc,
+        crcOk: (calcCrc === sCrc && calcCrc === regionCrc),
+        payload
+      });
+      off += totalChunkSize;
+    }
+    return regions;
+  }
+
+  function packSingleRegionRbin(regMeta, payload) {
+    const hdrAndSec = 68 + 16; // 0x54
+    const totalChunk = hdrAndSec + payload.length;
+    const out = new Uint8Array(totalChunk);
+    const c = crc32(payload);
+    out[0] = 0x21; out[1] = 0x52; out[2] = 0x62; out[3] = 0x6E;
+    out.set(regMeta.copyrightBytes, 4);
+    writeU32le(out, 36, regMeta.peripheralId);
+    writeU32le(out, 40, regMeta.regionIndex);
+    writeU32le(out, 44, regMeta.versionU32);
+    writeU32le(out, 48, regMeta.baseAddr);
+    writeU32le(out, 52, payload.length);
+    writeU32le(out, 56, c);
+    writeU32le(out, 60, totalChunk);
+    writeU32le(out, 64, 1);
+    writeU32le(out, 68, regMeta.sAddr);
+    writeU32le(out, 72, payload.length);
+    writeU32le(out, 76, c);
+    writeU32le(out, 80, hdrAndSec);
+    out.set(payload, hdrAndSec);
+    return { rbin: out, crc: c };
+  }
+
+  // =========================================================================
+  // LOGGING & UI HELPERS
+  // =========================================================================
+  const $ = id => document.getElementById(id);
+  function log(msg, level = 'info') {
+    const ts = new Date().toLocaleTimeString();
+    const prefix = level === 'err' ? '[ERR] ' : level === 'ok' ? '[OK ] ' : level === 'warn' ? '[WRN] ' : '[INF] ';
+    const box = $('logBox');
+    box.textContent += `${ts} ${prefix}${msg}\n`;
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function setBadge(el, text, cls) {
+    el.textContent = text;
+    el.className = 'badge' + (cls ? ' ' + cls : '');
+  }
+
+  function updateButtons() {
+    const riskOk = $('chkAcceptRisk').checked;
+    const midiOk = !!(midiOut && midiIn);
+    const blOk = !!(probedDevice && probedDevice.inBootloader);
+    const fwOk = !!(stockData && stockData.hooksOk);
+    const stageCanFlash = currentStage !== 'dryrun';
+
+    $('btnDisconnectMidi').disabled = !midiOk || flashing;
+    $('btnRefreshMidi').disabled = !midiAccess || flashing;
+    $('btnProbe').disabled = !midiOk || flashing;
+    $('btnRebootBl').disabled = !midiOk || blOk || flashing;
+    $('btnExitUpdate').disabled = !(midiOk && blOk) || flashing;
+    $('btnDownloadPatched').disabled = !fwOk || !stageCanFlash || flashing;
+    $('btnDownloadStock').disabled = !fwOk || flashing;
+    $('btnFlashPatched').disabled = !(riskOk && midiOk && blOk && fwOk && stageCanFlash) || flashing;
+    $('btnFlashStock').disabled = !(riskOk && midiOk && blOk && fwOk) || flashing;
+    $('btnCancelFlash').disabled = !flashing;
+  }
+
+  // =========================================================================
+  // PATCH BUILDER (100% LOCAL IN BROWSER)
+  // =========================================================================
+  function readConfig() {
+    const clamp = (v, lo, hi, def) => {
+      const n = parseInt(v, 10);
+      return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : def;
+    };
+    const is1A = currentStage === 'stage1a';
+    const midiEn = $('cfgMidiEn').checked ? 1 : 0;
+    const encEn  = (!is1A && $('cfgEncEn').checked) ? 1 : 0;
+    const osdEn  = (!is1A && $('cfgOsdEn').checked) ? 1 : 0;
+    const omni   = $('cfgMidiOmni').checked ? 1 : 0;
+    const inv    = $('cfgEncInv').checked ? 1 : 0;
+    const flags  = (midiEn) | (encEn << 1) | (osdEn << 2) | (omni << 3) | (inv << 4);
+
+    const initPct = clamp($('cfgInitVolPct').value, 0, 100, 100);
+    return {
+      stage: currentStage,
+      flags,
+      ccBoth: $('enCcBoth').checked ? clamp($('cfgCcBoth').value, 0, 119, 7) : 255,
+      ccA:    $('enCcA').checked    ? clamp($('cfgCcA').value, 0, 119, 20)   : 255,
+      ccB:    $('enCcB').checked    ? clamp($('cfgCcB').value, 0, 119, 21)   : 255,
+      encStep: clamp($('cfgEncStep').value, 1, 16, 4),
+      initPct,
+      initVol: pctToMidi(initPct),
+      osdSecs: clamp($('cfgOsdSecs').value, 1, 10, 2),
+      hookVtable: !is1A && currentStage !== 'dryrun',
+    };
+  }
+
+  function buildCfgBytes(cfg) {
+    const b = new Uint8Array(16);
+    b[0] = 0x53; // 'S'
+    b[1] = cfg.flags;
+    b[2] = cfg.ccBoth;
+    b[3] = cfg.ccA;
+    b[4] = cfg.ccB;
+    b[5] = cfg.encStep;
+    b[6] = cfg.initVol;
+    b[7] = cfg.osdSecs;
+    return b;
+  }
+
+  function buildPatchedRegion1() {
+    if (!stockData || !stockData.hooksOk) return null;
+    const cfg = readConfig();
+    const cfgBytes = buildCfgBytes(cfg);
+    const codeBytes = hexToBytes(PATCH_CODE_HEX);
+
+    const patched = new Uint8Array(stockData.reg1.payload);
+    patched.set(cfgBytes, OFF_CAVE_CFG);
+    patched.set(codeBytes, OFF_CAVE_CODE);
+    patched.set(PATCH_MIDI_TRAMPOLINE, OFF_MIDI_HOOK);
+    if (cfg.hookVtable) {
+      writeU32le(patched, OFF_ENC_VTBL, PATCH_ENC_PTR);
+      writeU32le(patched, OFF_TICK_VTBL, PATCH_TICK_PTR);
+      patched.set(PATCH_TICK_CALL, OFF_TICK_CALL);
+      patched.set(PATCH_TICK_TRAMPOLINE, OFF_TICK_STUB);
+    }
+    const { rbin, crc } = packSingleRegionRbin(stockData.reg1, patched);
+    return { payload: patched, rbin, crc, cfg, cfgBytes };
+  }
+
+  function refreshConfigSummary() {
+    const cfg = readConfig();
+    const cfgBytes = buildCfgBytes(cfg);
+
+    // Human-readable live slider readouts
+    const clicks = Math.ceil(127 / cfg.encStep);
+    const pctPerClick = (cfg.encStep * 100 / 127).toFixed(1).replace(/\.0$/, '');
+    $('lblStepHuman').textContent = `${cfg.encStep} (~${clicks} clicks, ~${pctPerClick}%/click)`;
+    $('lblInitVolPct').textContent = `${cfg.initPct}%`;
+    $('lblOsdSecs').textContent = `${cfg.osdSecs} sec`;
+
+    // Enable/disable individual CC number boxes based on toggles
+    const midiOff = !$('cfgMidiEn').checked || currentStage === 'dryrun';
+    ['enCcBoth', 'enCcA', 'enCcB', 'cfgMidiOmni'].forEach(id => { $(id).disabled = midiOff; });
+    $('cfgCcBoth').disabled = midiOff || !$('enCcBoth').checked;
+    $('cfgCcA').disabled    = midiOff || !$('enCcA').checked;
+    $('cfgCcB').disabled    = midiOff || !$('enCcB').checked;
+
+    // Dim encoder fields in Stage 1A / Dry-Run
+    const encDisabled = (currentStage === 'stage1a' || currentStage === 'dryrun');
+    ['cfgEncEn', 'cfgEncInv', 'cfgOsdEn', 'cfgEncStep', 'cfgOsdSecs', 'cfgInitVolPct'].forEach(id => {
+      $(id).disabled = encDisabled;
+    });
+
+    // Sync live tester labels
+    $('lblCcBoth').textContent = cfg.ccBoth <= 119 ? `CC ${cfg.ccBoth}` : 'Disabled';
+    $('lblCcA').textContent    = cfg.ccA <= 119    ? `CC ${cfg.ccA}`    : 'Disabled';
+    $('lblCcB').textContent    = cfg.ccB <= 119    ? `CC ${cfg.ccB}`    : 'Disabled';
+
+    const stageNames = {
+      dryrun: 'Stage 0 — Read-Only Dry-Run Probe (no patch flashed)',
+      stage1a: 'Stage 1A — MIDI Volume PoC (minimal 8-byte MIDI hook only)',
+      stage1b: 'Stage 1B — 360° Knob + LCD Banner + MIDI CC Volume',
+      release: 'Final Release Preset — Recommended Everyday Defaults',
+    };
+    $('sumStage').textContent = stageNames[currentStage];
+    $('sumHooks').textContent = currentStage === 'dryrun'
+      ? 'None (Read-only probe mode)'
+      : cfg.hookVtable
+        ? '0x600B6C34 (492B cave), 0x2023F1C8 (MIDI CC), 0x202446A0 (Encoder), 0x20244694 (Tick)'
+        : '0x600B6C34 (492B cave), 0x2023F1C8 (MIDI CC only — UI untouched)';
+    $('sumCfgHex').textContent = hexBytes(cfgBytes);
+
+    if (stockData && stockData.hooksOk) {
+      if (currentStage === 'dryrun') {
+        $('sumCrc').textContent = 'N/A (Dry-Run)';
+        setBadge($('patchCrcBadge'), 'Dry-Run Mode', 'ok');
+      } else {
+        const res = buildPatchedRegion1();
+        $('sumCrc').textContent = `${hex32(res.crc)} (Region 1 .rbin = ${res.rbin.length.toLocaleString()} bytes)`;
+        setBadge($('patchCrcBadge'), `Ready • CRC ${hex32(res.crc)}`, 'ok');
+      }
+    } else {
+      $('sumCrc').textContent = 'Load stock firmware first';
+    }
+    updateButtons();
+  }
+
+  // =========================================================================
+  // STOCK FILE LOADING & STRICT VERIFICATION
+  // =========================================================================
+  async function handleFile(file) {
+    try {
+      const buf = new Uint8Array(await file.arrayBuffer());
+      const regions = parseRbin(buf);
+      const reg0 = regions.find(r => r.regionIndex === 0) || null;
+      const reg1 = regions.find(r => r.regionIndex === 1) || null;
+      if (!reg1) throw new Error('No Region 1 (Application) found in this file.');
+      if (!reg1.crcOk) throw new Error(`Region 1 CRC mismatch! header=${hex32(reg1.regionCrc)}, calc=${hex32(reg1.calcCrc)}`);
+
+      let hookErrors = [];
+      if (reg1.peripheralId !== EXPECTED_PERIPHERAL_ID) hookErrors.push(`PeripheralID ${hex32(reg1.peripheralId)} != ${hex32(EXPECTED_PERIPHERAL_ID)}`);
+      if (reg1.baseAddr !== EXPECTED_APP_BASE) hookErrors.push(`BaseAddr ${hex32(reg1.baseAddr)} != ${hex32(EXPECTED_APP_BASE)}`);
+      if (reg1.payload.length !== EXPECTED_APP_LEN) hookErrors.push(`Length ${reg1.payload.length} != ${EXPECTED_APP_LEN}`);
+      if (reg1.calcCrc !== EXPECTED_APP_CRC) hookErrors.push(`CRC ${hex32(reg1.calcCrc)} != stock v2.0.0.16 ${hex32(EXPECTED_APP_CRC)}`);
+
+      if (hookErrors.length === 0) {
+        for (let i = 0; i < 8; i++) {
+          if (reg1.payload[OFF_MIDI_HOOK + i] !== STOCK_MIDI_BYTES[i]) {
+            hookErrors.push('Unexpected bytes at FUN_2023f1c8'); break;
+          }
+        }
+        if (u32le(reg1.payload, OFF_ENC_VTBL) !== STOCK_ENC_PTR) hookErrors.push('Unexpected CPagePerformance::vtable[8]');
+        if (u32le(reg1.payload, OFF_TICK_VTBL) !== STOCK_TICK_PTR) hookErrors.push('Unexpected CPagePerformance::vtable[5]');
+        for (let i = 0; i < 4; i++) {
+          if (reg1.payload[OFF_TICK_CALL + i] !== STOCK_TICK_CALL[i]) { hookErrors.push('Unexpected BL FUN_20217278'); break; }
+        }
+        for (let i = 0; i < 8; i++) {
+          if (reg1.payload[OFF_TICK_STUB + i] !== STOCK_TICK_STUB[i]) { hookErrors.push('Unexpected bytes @ 0x202171A8'); break; }
+        }
+        for (let i = 0; i < 504; i++) {
+          if (reg1.payload[OFF_CAVE_CFG + i] !== 0x00) {
+            hookErrors.push(`Cave byte @ +0x${i.toString(16)} is non-zero`); break;
+          }
+        }
+      }
+
+      const hooksOk = hookErrors.length === 0;
+      stockData = { fileName: file.name, reg0, reg1, hooksOk };
+
+      $('fwFile').textContent = `${file.name} (${buf.length.toLocaleString()} B)`;
+      $('fwReg0').textContent = reg0 ? `v${reg0.versionStr} • CRC ${hex32(reg0.calcCrc)} (Untouched)` : 'Not present';
+      $('fwReg1').textContent = `v${reg1.versionStr} • ${reg1.payload.length.toLocaleString()} B • CRC ${hex32(reg1.calcCrc)}`;
+      $('fwHooks').textContent = hooksOk ? 'VERIFIED — Exact stock v2.0.0.16 match' : 'MISMATCH: ' + hookErrors.join('; ');
+      setBadge($('fwBadge'), hooksOk ? 'Stock v2.0.0.16 Verified' : 'Version Mismatch', hooksOk ? 'ok' : 'err');
+
+      log(`Loaded ${file.name}. Region 1 v${reg1.versionStr} CRC=${hex32(reg1.calcCrc)}. Verification: ${hooksOk ? 'PASSED' : 'FAILED'}`, hooksOk ? 'ok' : 'err');
+      refreshConfigSummary();
+    } catch (e) {
+      setBadge($('fwBadge'), 'Load Error', 'err');
+      log(`Failed to parse firmware file: ${e.message}`, 'err');
+    }
+  }
+
+  // =========================================================================
+  // WEBMIDI + SYSEX PROTOCOL ENGINE (BOOTLOADER v1.1.0.23)
+  // =========================================================================
+  function onMidiMessage(ev) {
+    const d = ev.data;
+    if (!d || d.length < 3 || d[0] !== 0xF0) return;
+    for (let i = 0; i < sysexWaiters.length; i++) {
+      const w = sysexWaiters[i];
+      if (w.match(d)) {
+        sysexWaiters.splice(i, 1);
+        clearTimeout(w.timer);
+        w.resolve(d);
+        return;
+      }
+    }
+  }
+
+  function sendAndWaitSysex(frame, matchFn, timeoutMs = 4000) {
+    return new Promise((resolve, reject) => {
+      if (!midiOut || !midiIn) return reject(new Error('MIDI ports not selected'));
+      const waiter = {
+        match: matchFn,
+        resolve,
+        timer: setTimeout(() => {
+          const idx = sysexWaiters.indexOf(waiter);
+          if (idx >= 0) sysexWaiters.splice(idx, 1);
+          reject(new Error(`SysEx timeout after ${timeoutMs} ms`));
+        }, timeoutMs)
+      };
+      sysexWaiters.push(waiter);
+      midiOut.send(frame);
+    });
+  }
+
+  function buildRbinSysex(peripheralId, serialNum, cmdPayload) {
+    const raw = new Uint8Array(8 + cmdPayload.length);
+    writeU32le(raw, 0, peripheralId);
+    writeU32le(raw, 4, serialNum);
+    raw.set(cmdPayload, 8);
+    const packed = pack7Bit(raw);
+    const frame = new Uint8Array(5 + packed.length + 1);
+    frame[0] = 0xF0; frame[1] = 0x00; frame[2] = 0x00; frame[3] = 0x17; frame[4] = 0x73;
+    frame.set(packed, 5);
+    frame[frame.length - 1] = 0xF7;
+    return frame;
+  }
+
+  function parseRbinReply(frame) {
+    if (frame.length < 7 || frame[0] !== 0xF0 || frame[1] !== 0x00 || frame[2] !== 0x00 || frame[3] !== 0x17 || frame[4] !== 0x73) {
+      return null;
+    }
+    const raw = unpack7Bit(frame.slice(5, frame.length - 1));
+    if (raw.length < 9) return null;
+    return { peripheralId: u32le(raw, 0), serialNum: u32le(raw, 4), payload: raw.slice(8) };
+  }
+
+  async function sendRbinCmd(cmdBytes, timeoutMs = 4000) {
+    if (!probedDevice) throw new Error('Run Dry-Run Probe first');
+    const frame = buildRbinSysex(probedDevice.peripheralId, probedDevice.serialNum, cmdBytes);
+    const replyFrame = await sendAndWaitSysex(frame, d =>
+      d.length >= 7 && d[0] === 0xF0 && d[1] === 0x00 && d[2] === 0x00 && d[3] === 0x17 && d[4] === 0x73,
+      timeoutMs
+    );
+    const parsed = parseRbinReply(replyFrame);
+    if (!parsed) throw new Error('Malformed RBIN reply');
+    return parsed.payload;
+  }
+
+  function populateMidiPorts() {
+    if (!midiAccess) return;
+    const outSel = $('selMidiOut');
+    const inSel = $('selMidiIn');
+    const prevOut = outSel.value;
+    const prevIn = inSel.value;
+    outSel.innerHTML = '';
+    inSel.innerHTML = '';
+
+    for (const out of midiAccess.outputs.values()) {
+      if (out.state === 'disconnected') continue;
+      const opt = document.createElement('option');
+      opt.value = out.id; opt.textContent = out.name || out.id;
+      outSel.appendChild(opt);
+    }
+    for (const inp of midiAccess.inputs.values()) {
+      if (inp.state === 'disconnected') continue;
+      const opt = document.createElement('option');
+      opt.value = inp.id; opt.textContent = inp.name || inp.id;
+      inSel.appendChild(opt);
+    }
+
+    const prefer = sel => {
+      for (const opt of sel.options) {
+        if (/sheeran|looper|inmusic|headrush/i.test(opt.textContent)) { sel.value = opt.value; return; }
+      }
+    };
+    if (prevOut && [...outSel.options].some(o => o.value === prevOut)) outSel.value = prevOut; else prefer(outSel);
+    if (prevIn && [...inSel.options].some(o => o.value === prevIn)) inSel.value = prevIn; else prefer(inSel);
+    bindSelectedPorts();
+  }
+
+  function releaseMidiPorts(reason, skipNativeClose = false) {
+    // Cancel any pending SysEx waiters cleanly
+    for (const w of sysexWaiters) clearTimeout(w.timer);
+    sysexWaiters = [];
+    try {
+      if (midiIn) {
+        midiIn.onmidimessage = null;
+        if (!skipNativeClose && midiIn.state === 'connected' && midiIn.connection === 'open') {
+          midiIn.close().catch(() => {});
+        }
+      }
+    } catch (_) {}
+    try {
+      if (midiOut && !skipNativeClose && midiOut.state === 'connected' && midiOut.connection === 'open') {
+        midiOut.close().catch(() => {});
+      }
+    } catch (_) {}
+    midiIn = null;
+    midiOut = null;
+    setBadge($('midiStatusBadge'), reason || 'USB-MIDI: Disconnected', 'warn');
+    updateButtons();
+  }
+
+  function bindSelectedPorts() {
+    const nextOut = midiAccess ? midiAccess.outputs.get($('selMidiOut').value) || null : null;
+    const nextIn  = midiAccess ? midiAccess.inputs.get($('selMidiIn').value) || null : null;
+
+    if (nextIn !== midiIn) {
+      if (midiIn) midiIn.onmidimessage = null;
+      midiIn = nextIn;
+      if (midiIn) midiIn.onmidimessage = onMidiMessage;
+    }
+    midiOut = nextOut;
+    setBadge($('midiStatusBadge'), (midiOut && midiIn) ? `Connected: ${midiOut.name}` : 'USB-MIDI: No Device Selected', (midiOut && midiIn) ? 'ok' : 'warn');
+    updateButtons();
+  }
+
+  async function connectWebMidi() {
+    if (!navigator.requestMIDIAccess) {
+      log('WebMIDI is not supported in this browser. Open in Microsoft Edge or Google Chrome via http://localhost or https://.', 'err');
+      setBadge($('midiStatusBadge'), 'WebMIDI Unsupported', 'err');
+      return;
+    }
+    try {
+      midiAccess = await navigator.requestMIDIAccess({ sysex: true });
+      // NEVER call native .close() or re-open ports inside onstatechange (avoids Windows WinMM deadlock!)
+      midiAccess.onstatechange = ev => {
+        if (!ev || !ev.port) return;
+        if (ev.port.state === 'disconnected' && (ev.port === midiIn || ev.port === midiOut)) {
+          log(`USB-MIDI device "${ev.port.name}" disconnected (pedal rebooting?). Wait ~3s then click "Refresh Ports" (or reload tab).`, 'warn');
+          releaseMidiPorts('USB-MIDI: Pedal Rebooted — Click Refresh Ports', true);
+        }
+      };
+      populateMidiPorts();
+      log('WebMIDI initialized with SysEx permission.', 'ok');
+    } catch (e) {
+      log(`WebMIDI permission denied or failed: ${e.message}`, 'err');
+      setBadge($('midiStatusBadge'), 'SysEx Denied', 'err');
+    }
+  }
+
+  async function runDryRunProbe() {
+    probedDevice = null;
+    setBadge($('pedalModeBadge'), 'Probing...', 'warn');
+    log('Starting Read-Only Dry-Run Probe (sending SysEx 0x70 inquiry)...');
+
+    try {
+      const probeFrame = new Uint8Array([0xF0, 0x00, 0x00, 0x17, 0x70, 0xF7]);
+      const reply = await sendAndWaitSysex(
+        probeFrame,
+        d => d.length >= 7 && d[0] === 0xF0 && d[1] === 0x00 && d[2] === 0x00 && d[3] === 0x17 && d[4] === 0x71,
+        3000
+      );
+      const info = unpack7Bit(reply.slice(5, reply.length - 1));
+      const peripheralId = u32le(info, 0);
+      const bootVer = u32le(info, 0x08);
+      const appVer  = u32le(info, 0x0C); // 0 in Bootloader UPDATE MODE; non-zero (e.g. 2.0.0.16) in App Mode!
+      const serialNum = u32le(info, 0x10);
+      const dec = new TextDecoder('ascii');
+      const model = dec.decode(info.slice(0x1C, 0x2F)).replace(/\0+$/, '');
+      const serialStr = dec.decode(info.slice(0x30, 0x41)).replace(/\0+$/, '');
+
+      $('piModel').textContent = model || '(unknown)';
+      $('piPerip').textContent = hex32(peripheralId);
+      $('piSerial').textContent = `${serialStr || '—'} (u32=${serialNum})`;
+      log(`Device responded: "${model}", PeripheralID=${hex32(peripheralId)}, Boot=v${fmtVersion(bootVer)}, App=${appVer ? 'v' + fmtVersion(appVer) : 'NONE (Bootloader Mode)'}, Serial=${serialStr}`, 'ok');
+
+      probedDevice = { peripheralId, serialNum, model, serialStr, inBootloader: false };
+
+      // CRITICAL: In App Mode (appVer !== 0), sending RBIN 's' (0x73/0xC2) triggers a USB reboot into Update Mode!
+      // Stop right here so Dry-Run Probe stays 100% read-only and NEVER triggers an unwanted USB reboot!
+      if (appVer !== 0) {
+        $('piReg0').textContent = `v${fmtVersion(bootVer)} (Running in App Mode)`;
+        $('piReg1').textContent = `v${fmtVersion(appVer)} (Active — ready for Live MIDI CC test!)`;
+        setBadge($('pedalModeBadge'), `App Mode v${fmtVersion(appVer)}`, 'ok');
+        log(`Pedal is in normal App Mode (v${fmtVersion(appVer)}). You can test Live MIDI Volume in Section 5 right now! To flash firmware, enter UPDATE MODE (hold Enc Push + FS1 + FS2 on power-up).`, 'ok');
+        updateButtons();
+        return;
+      }
+
+      try {
+        const rNum = await sendRbinCmd(new Uint8Array([0xC2]), 2500);
+        if (rNum[0] !== 0x84) throw new Error(`Unexpected 0xC2 reply 0x${rNum[0].toString(16)}`);
+        log(`Bootloader UPDATE MODE confirmed! NumRegions=${rNum[1]}`, 'ok');
+        probedDevice.inBootloader = true;
+        setBadge($('pedalModeBadge'), 'UPDATE MODE (Ready)', 'ok');
+
+        for (const rIdx of [0, 1]) {
+          const cmd = new Uint8Array(5);
+          cmd[0] = 0xC4; writeU32le(cmd, 1, rIdx);
+          const rr = await sendRbinCmd(cmd, 2500);
+          if (rr[0] === 0x83 && rr.length >= 25) {
+            const ver = u32le(rr, 9);
+            const base = u32le(rr, 13);
+            const sz = u32le(rr, 17);
+            const crc = u32le(rr, 21);
+            const txt = `v${fmtVersion(ver)} @ ${hex32(base)} (${sz.toLocaleString()} B, CRC ${hex32(crc)})`;
+            $(rIdx === 0 ? 'piReg0' : 'piReg1').textContent = txt;
+            log(`  Region ${rIdx}: ${txt}`, 'ok');
+          } else {
+            $(rIdx === 0 ? 'piReg0' : 'piReg1').textContent = `Reply 0x${rr[0].toString(16)}`;
+          }
+        }
+      } catch (e) {
+        $('piReg0').textContent = 'Not in UPDATE MODE';
+        $('piReg1').textContent = 'Not in UPDATE MODE';
+        setBadge($('pedalModeBadge'), 'App Mode (Not Bootloader)', 'warn');
+        log(`Device is in normal App Mode (${e.message}). Hold Enc Push + FS1 + FS2 on power-up (or click "Reboot to Update Mode").`, 'warn');
+      }
+    } catch (e) {
+      setBadge($('pedalModeBadge'), 'No Response', 'err');
+      log(`Dry-Run Probe failed: ${e.message}. Check USB cable & MIDI ports.`, 'err');
+    }
+    updateButtons();
+  }
+
+  async function flashRegion1(payloadBytes, label) {
+    if (!probedDevice || !probedDevice.inBootloader) {
+      log('Cannot flash: probe pedal in UPDATE MODE first.', 'err'); return;
+    }
+    if (!stockData || !stockData.reg1) return;
+    const regMeta = stockData.reg1;
+    if (regMeta.regionIndex !== 1 || regMeta.baseAddr < 0x60045000) {
+      log('SAFETY BLOCK: Refusing to flash anything other than Region 1 (>= 0x60045000)!', 'err'); return;
+    }
+
+    const totalLen = payloadBytes.length;
+    const totalCrc = crc32(payloadBytes);
+    flashing = true;
+    abortRequested = false;
+    updateButtons();
+    $('flashProgress').style.width = '0%';
+    $('flashStatusText').textContent = `Starting ${label} flash (${totalLen.toLocaleString()} bytes)...`;
+    log(`=== FLASH START: ${label} (Region 1 ONLY, ${totalLen} B, CRC=${hex32(totalCrc)}) ===`, 'warn');
+
+    try {
+      const startCmd = new Uint8Array(25);
+      startCmd[0] = 0xC5;
+      writeU32le(startCmd, 1, regMeta.peripheralId);
+      writeU32le(startCmd, 5, 1);
+      writeU32le(startCmd, 9, regMeta.versionU32);
+      writeU32le(startCmd, 13, regMeta.baseAddr);
+      writeU32le(startCmd, 17, totalLen);
+      writeU32le(startCmd, 21, totalCrc);
+
+      const rStart = await sendRbinCmd(startCmd, 8000);
+      if (rStart[0] !== 0x81) throw new Error(`StartRegionWrite NACK: ${hexBytes(rStart)}`);
+      log('0xC5 ACK received. Streaming 128-byte CRC-verified chunks...', 'ok');
+
+      const CHUNK_SIZE = 128;
+      let offset = 0;
+      const t0 = performance.now();
+      while (offset < totalLen) {
+        if (abortRequested) {
+          log('Aborted by user — sending 0xC0 Cancel. Pedal stays safely in UPDATE MODE.', 'warn');
+          midiOut.send(buildRbinSysex(probedDevice.peripheralId, probedDevice.serialNum, new Uint8Array([0xC0])));
+          $('flashStatusText').textContent = 'Aborted — pedal remains in UPDATE MODE.';
+          return;
+        }
+        const chunkLen = Math.min(CHUNK_SIZE, totalLen - offset);
+        const chunk = payloadBytes.subarray(offset, offset + chunkLen);
+        const expectedChunkCrc = crc32(chunk);
+
+        const wrCmd = new Uint8Array(6 + chunkLen);
+        wrCmd[0] = 0xC6;
+        writeU32le(wrCmd, 1, regMeta.baseAddr + offset);
+        wrCmd[5] = chunkLen;
+        wrCmd.set(chunk, 6);
+
+        let acked = false;
+        for (let attempt = 1; attempt <= 3; attempt++) {
+          try {
+            const rWr = await sendRbinCmd(wrCmd, 5000);
+            if (rWr[0] === 0x81 && rWr.length >= 5 && u32le(rWr, 1) === expectedChunkCrc) {
+              acked = true; break;
+            }
+          } catch (_) {}
+          log(`Chunk @ +0x${offset.toString(16)} retry ${attempt}/3`, 'warn');
+        }
+        if (!acked) throw new Error(`Failed chunk @ 0x${offset.toString(16)} after 3 retries`);
+
+        offset += chunkLen;
+        if (offset % (CHUNK_SIZE * 16) === 0 || offset === totalLen) {
+          const pct = (offset * 100 / totalLen).toFixed(1);
+          const secs = ((performance.now() - t0) / 1000).toFixed(1);
+          $('flashProgress').style.width = `${pct}%`;
+          $('flashStatusText').textContent = `Flashing ${label}: ${pct}% (${offset.toLocaleString()} / ${totalLen.toLocaleString()} B, ${secs}s)`;
+        }
+      }
+
+      log('Verifying complete flash CRC via 0xC8 ValidateRegion(1)...');
+      const valCmd = new Uint8Array(5);
+      valCmd[0] = 0xC8; writeU32le(valCmd, 1, 1);
+      const rVal = await sendRbinCmd(valCmd, 10000);
+      if (rVal[0] !== 0x81 || rVal.length < 5) throw new Error(`ValidateRegion(1) FAILED: ${hexBytes(rVal)}`);
+      const verifiedCrc = u32le(rVal, 1);
+      if (verifiedCrc !== totalCrc) throw new Error(`Final CRC mismatch: device=${hex32(verifiedCrc)} vs expected=${hex32(totalCrc)}`);
+
+      log(`0xC8 ValidateRegion(1) PASSED (CRC=${hex32(verifiedCrc)})!`, 'ok');
+      $('flashProgress').style.width = '100%';
+      $('flashStatusText').textContent = `SUCCESS! ${label} verified (${hex32(verifiedCrc)}). Rebooting pedal — if Windows Edge/Chrome freezes on USB reset, just reload this tab.`;
+      probedDevice.inBootloader = false;
+      setBadge($('pedalModeBadge'), 'Flash Verified — Rebooting', 'ok');
+      log(`=== FLASH COMPLETE: ${label} — sending 0xC1 Reboot ===`, 'ok');
+      // Let browser paint the green SUCCESS banner before USB disconnects
+      await new Promise(r => setTimeout(r, 150));
+      midiOut.send(buildRbinSysex(probedDevice.peripheralId, probedDevice.serialNum, new Uint8Array([0xC1])));
+      releaseMidiPorts('Rebooted — Reload tab if needed', true);
+    } catch (e) {
+      log(`FLASH ERROR: ${e.message}. Pedal stays safely in UPDATE MODE — you can retry or Restore Stock.`, 'err');
+      $('flashStatusText').textContent = `Error: ${e.message}`;
+    } finally {
+      flashing = false;
+      updateButtons();
+    }
+  }
+
+  function downloadBlob(bytes, filename) {
+    const url = URL.createObjectURL(new Blob([bytes], { type: 'application/octet-stream' }));
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function sendTestCC(ccNum, pct) {
+    if (!midiOut) { log('Connect USB-MIDI first to send live volume test.', 'warn'); return; }
+    if (ccNum > 119) return;
+    const ch = parseInt($('testMidiCh').value, 10) - 1;
+    const val = pctToMidi(pct);
+    const key = `${ch}:${ccNum}`;
+    if (lastCcSent[key] === val) return;
+    lastCcSent[key] = val;
+    if (ccThrottleTimers[key]) clearTimeout(ccThrottleTimers[key]);
+    ccThrottleTimers[key] = setTimeout(() => {
+      ccThrottleTimers[key] = null;
+      try {
+        if (midiOut && midiOut.state === 'connected') {
+          midiOut.send([0xB0 | (ch & 0x0F), ccNum & 0x7F, lastCcSent[key] & 0x7F]);
+        }
+      } catch (e) {
+        log(`MIDI CC send error: ${e.message}`, 'warn');
+      }
+    }, 25);
+  }
+
+  // =========================================================================
+  // EVENT WIRING
+  // =========================================================================
+  for (let ch = 1; ch <= 16; ch++) {
+    const opt = document.createElement('option');
+    opt.value = ch; opt.textContent = `Channel ${ch}`;
+    $('testMidiCh').appendChild(opt);
+  }
+
+  $('chkAcceptRisk').addEventListener('change', updateButtons);
+  $('btnConnectMidi').addEventListener('click', connectWebMidi);
+  $('btnDisconnectMidi').addEventListener('click', () => {
+    probedDevice = null;
+    setBadge($('pedalModeBadge'), 'Disconnected', '');
+    releaseMidiPorts('USB-MIDI: Disconnected', false);
+    log('Disconnected USB-MIDI cleanly. Pedal is now free for other apps (DAW / official updater).', 'info');
+  });
+  $('btnExitUpdate').addEventListener('click', () => {
+    if (!midiOut || !probedDevice || !probedDevice.inBootloader) return;
+    midiOut.send(buildRbinSysex(probedDevice.peripheralId, probedDevice.serialNum, new Uint8Array([0xC1])));
+    probedDevice = null;
+    setBadge($('pedalModeBadge'), 'Rebooting to Play Mode', 'ok');
+    releaseMidiPorts('USB-MIDI: Pedal Rebooting — Click Refresh Ports in ~3s', true);
+    log('Sent 0xC1 Exit Update Mode (no changes written). Pedal is rebooting into normal Play Mode.', 'ok');
+  });
+  $('btnRefreshMidi').addEventListener('click', populateMidiPorts);
+  $('selMidiOut').addEventListener('change', bindSelectedPorts);
+  $('selMidiIn').addEventListener('change', bindSelectedPorts);
+  $('btnProbe').addEventListener('click', runDryRunProbe);
+  $('btnClearLog').addEventListener('click', () => { $('logBox').textContent = ''; });
+
+  $('btnRebootBl').addEventListener('click', () => {
+    if (!midiOut) return;
+    midiOut.send(new Uint8Array([0xF0, 0x00, 0x00, 0x17, 0x72, 0xF7]));
+    releaseMidiPorts('Switching to Update Mode — Refresh Ports in ~3s', true);
+    log('Sent Bootloader Reboot SysEx (0x72). Wait ~3s for pedal to enter UPDATE MODE, then reload tab or click "Refresh Ports".', 'warn');
+  });
+
+  $('stageTabs').addEventListener('click', ev => {
+    const btn = ev.target.closest('.stage-btn');
+    if (!btn) return;
+    currentStage = btn.dataset.stage;
+    for (const b of document.querySelectorAll('.stage-btn')) b.classList.toggle('active', b === btn);
+    if (currentStage === 'release') {
+      $('cfgMidiEn').checked = true;
+      $('cfgMidiOmni').checked = false;
+      $('enCcBoth').checked = true; $('cfgCcBoth').value = 7;
+      $('enCcA').checked = true;    $('cfgCcA').value = 20;
+      $('enCcB').checked = true;    $('cfgCcB').value = 21;
+      $('cfgEncEn').checked = true;
+      $('cfgEncInv').checked = false;
+      $('cfgOsdEn').checked = true;
+      $('cfgEncStep').value = 4;
+      $('cfgOsdSecs').value = 2;
+      $('cfgInitVolPct').value = 100;
+    }
+    refreshConfigSummary();
+  });
+
+  ['cfgMidiEn', 'cfgMidiOmni', 'enCcBoth', 'enCcA', 'enCcB', 'cfgCcBoth', 'cfgCcA', 'cfgCcB',
+   'cfgEncEn', 'cfgEncInv', 'cfgOsdEn', 'cfgEncStep', 'cfgOsdSecs', 'cfgInitVolPct'].forEach(id => {
+    $(id).addEventListener('input', refreshConfigSummary);
+    $(id).addEventListener('change', refreshConfigSummary);
+  });
+
+  const dz = $('dropzone');
+  dz.addEventListener('click', () => $('fileInput').click());
+  dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
+  dz.addEventListener('drop', e => {
+    e.preventDefault(); dz.classList.remove('drag');
+    if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+  });
+  $('fileInput').addEventListener('change', e => {
+    if (e.target.files[0]) handleFile(e.target.files[0]);
+  });
+
+  $('btnDownloadPatched').addEventListener('click', () => {
+    const res = buildPatchedRegion1();
+    if (!res) return;
+    const fname = `sheeran_looper_plus_${currentStage}_region1_${res.crc.toString(16).toUpperCase()}.rbin`;
+    downloadBlob(res.rbin, fname);
+    log(`Downloaded ${fname} (${res.rbin.length} B, Region 1 only).`, 'ok');
+  });
+
+  $('btnDownloadStock').addEventListener('click', () => {
+    if (!stockData) return;
+    const { rbin, crc } = packSingleRegionRbin(stockData.reg1, stockData.reg1.payload);
+    const fname = `sheeran_looper_plus_STOCK_v${stockData.reg1.versionStr}_region1_${crc.toString(16).toUpperCase()}.rbin`;
+    downloadBlob(rbin, fname);
+    log(`Downloaded Stock Recovery ${fname} (${rbin.length} B, Region 1 only).`, 'ok');
+  });
+
+  $('btnFlashPatched').addEventListener('click', async () => {
+    const res = buildPatchedRegion1();
+    if (!res) return;
+    if (!confirm(`Install ${currentStage.toUpperCase()} onto your Sheeran Looper+ pedal?\n\nOnly the main looper firmware will be updated. The pedal's built-in recovery bootloader will NOT be touched, so you can always restore stock firmware.\n\nEnsure 9V DC wall power is plugged in!`)) return;
+    await flashRegion1(res.payload, `Patched ${currentStage.toUpperCase()}`);
+  });
+
+  $('btnFlashStock').addEventListener('click', async () => {
+    if (!stockData) return;
+    if (!confirm(`Restore 100% STOCK main looper firmware (v${stockData.reg1.versionStr}, CRC ${hex32(stockData.reg1.calcCrc)})?\n\nThe recovery bootloader will NOT be touched.\nEnsure 9V DC wall power is plugged in!`)) return;
+    await flashRegion1(stockData.reg1.payload, `STOCK v${stockData.reg1.versionStr}`);
+  });
+
+  $('btnCancelFlash').addEventListener('click', () => { abortRequested = true; });
+
+  const bindFader = (rngId, valId, getCc) => {
+    $(rngId).addEventListener('input', e => {
+      const pct = parseInt(e.target.value, 10);
+      $(valId).textContent = `${pct}%`;
+      sendTestCC(getCc(), pct);
+    });
+  };
+  bindFader('rngCcBoth', 'valCcBoth', () => readConfig().ccBoth);
+  bindFader('rngCcA',    'valCcA',    () => readConfig().ccA);
+  bindFader('rngCcB',    'valCcB',    () => readConfig().ccB);
+
+  refreshConfigSummary();
+  log('Sheeran Looper+ Mod Studio v1.6 loaded. Tip (Windows 11): If Edge/Chrome freezes when the pedal reboots over USB, simply close & reopen the tab — the pedal is unaffected.');
+})();
+</script>
+</body>
+</html>

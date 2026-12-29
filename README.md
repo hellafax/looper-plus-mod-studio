@@ -1,0 +1,94 @@
+# Sheeran Looper+ Mod Studio
+
+[![CI Verification](https://github.com/hellafax/looper-plus-mod-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/hellafax/looper-plus-mod-studio/actions/workflows/ci.yml)
+
+An unofficial, zero-install **WebMIDI** firmware patcher, dry-run probe, and stock recovery utility for the **Sheeran Looper+** (`v2.0.0.16`).
+
+Adds **independent, click-free recorded loop playback volume**—leaving your live dry guitar/mic monitoring at 100% and saved SD WAV loops untouched—controllable directly from the pedal's **360° navigation knob** (with an auto-hiding `"LOOP VOL XX%"` LCD banner) and/or **USB / DIN MIDI CC** (`CC 7`, `CC 20`, `CC 21`).
+
+---
+
+> ### ⚠️ Disclaimer — Unofficial Community Project / No Warranty
+> This project is an independent hobbyist modification created **without permission, affiliation, or endorsement from Sheeran Loopers, inMusic Brands, or HeadRush**.
+>
+> * Provided **"AS IS" with NO WARRANTY of any kind** — use entirely at your own risk.
+> * **No proprietary firmware is included or redistributed** in this repository. You must supply your own stock `UpdateImage.rbin` (from the official `v2.0.0.16` updater), which is processed 100% locally in your browser.
+> * Only **Region 1 (Main Application)** is ever flashed; **Region 0 (Secondary Bootloader `v1.1.0.23`) is never modified**.
+> * Always power the pedal from a **9V DC wall power supply** (never AA batteries) when flashing.
+
+---
+
+## Features
+
+* **Click-Free Independent Loop Volume:** Uses the pedal's built-in post-looper `CFixedPointMixer<3>` smoother and 128-step audio-taper Q14 lookup table (`0x0002EAD2`)—zero zipper noise, zero effect on live dry guitar/mic passthrough, zero effect on recorded SD WAV files, and full compatibility with Fade, Mute, Solo, and Mono/Stereo/Split output modes.
+* **On-Pedal 360° Knob Control:** Repurposes the unused idle-screen 360° encoder rotation to adjust loop playback volume live, displaying a crisp `"LOOP VOL XX%"` status bar on the 1.8" LCD that auto-hides after 1–10 seconds (short-press `ENC PUSH` and long-press Menu remain 100% stock).
+* **External MIDI CC Control (USB-MIDI & DIN MIDI):**
+  * `CC 7` (default): Master Loop Volume (Track A + Track B)
+  * `CC 20` (default): Track A Playback Volume only
+  * `CC 21` (default): Track B Playback Volume only
+* **Browser-Editable Configuration:** Tweak CC numbers, MIDI filter vs. Omni mode, knob turn speed, reverse direction, LCD banner timeout, and startup loop volume (`0%–100%`) directly in `index.html`—no recompiling required.
+* **Progressive Deployment & 1-Click Stock Recovery:**
+  * **Stage 0:** Read-Only Dry-Run Probe (reads model, serial, and Region 0/1 CRCs with zero writes).
+  * **Stage 1A:** Minimal MIDI-CC-only PoC (8-byte hook, zero UI edits).
+  * **Stage 1B / Final Release:** Full 360° Knob + LCD Banner + MIDI CC + Startup Volume.
+  * **1-Click Restore Stock Region 1:** Instant rollback using your loaded stock `UpdateImage.rbin`.
+
+---
+
+## Quick Start (Zero Installs on Windows / macOS / Linux)
+
+1. **Open `index.html`** in **Microsoft Edge** or **Google Chrome** over `https://` (e.g., GitHub Pages) or `http://localhost` (WebMIDI SysEx requires a secure context).
+2. **Locate your stock `v2.0.0.16` `UpdateImage.rbin`:**
+   * **Windows:** After running the official updater, browse directly to:
+     `C:\Program Files (x86)\Sheeran\Looper + Firmware Updater\UpdateImage.rbin`
+   * **macOS:** Right-click `Sheeran Looper+ Firmware Updater.app` → *Show Package Contents* → `Contents/Resources/UpdateImage.rbin`.
+3. **Enter `UPDATE MODE` on the pedal:**
+   * Unplug 9V power, then hold **Encoder Push + Footswitch 1 (Left) + Footswitch 2 (Right)** while plugging in **9V DC wall power**. Release once the screen shows **`UPDATE MODE`**.
+   * *(⚠️ Do **NOT** hold Encoder Push + FS 2 alone — that enters Factory Reformat.)*
+4. **Connect, Probe & Flash:**
+   * Click **Connect USB-MIDI** → **Run Read-Only Dry-Run Probe** → drop `UpdateImage.rbin` → accept the disclaimer → choose **Final Release Preset** (or **Stage 1A** first) → click **Flash Patched Region 1 via USB-MIDI**.
+   * *(Windows 11 note: Chromium's WinMM backend may freeze the tab when the pedal reboots over USB after `0xC1`—the pedal itself is unaffected; simply close and reopen the tab.)*
+
+---
+
+## Repository Structure
+
+```text
+├── index.html                           # Self-contained WebMIDI Mod Studio (GitHub Pages ready)
+├── docs/
+│   └── ARCHITECTURE.md                  # Full reverse-engineering notes, memory map & SysEx spec
+├── tools/
+│   ├── build_patch_blob.py              # ARMv7E-M Thumb-2 assembler & Capstone verifier
+│   └── rbin_tool.py                     # .rbin inspect / unpack / repack / Cortex-M7 ELF wrapper
+├── metadata/
+│   └── stock_v2.0.0.16.manifest.json    # Stock region metadata & CRC-32 checksums (no binaries)
+├── tests/
+│   └── verify_repo.py                   # Automated Thumb-2, HTML sync, JS syntax & SysEx test suite
+└── .github/workflows/ci.yml             # GitHub Actions CI verification
+```
+
+---
+
+## Local Verification & Development
+
+Requires **Python 3.10+**, **`capstone`** (`pip install capstone`), and **Node.js 18+**:
+
+```bash
+python3 tests/verify_repo.py
+```
+
+This verifies:
+1. `tools/build_patch_blob.py` assembles cleanly and every Thumb-2 instruction decodes in Capstone with zero gaps.
+2. The embedded `PATCH_CODE_HEX` and hook constants in `index.html` match `tools/build_patch_blob.py` byte-for-byte.
+3. `index.html` passes Node.js syntax checks, 7-bit SysEx pack/unpack round-trips (lengths 1–200), and `pctToMidi` bounds checks.
+4. No proprietary firmware binaries exist anywhere in the repository.
+
+---
+
+## Technical Documentation
+
+See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the complete i.MX RT106x memory map, `.rbin` container layout, RBIN-over-MIDI-SysEx protocol, bootloader safety audit, DSP mixer hooks, and Stage 2 roadmap.
+
+## License
+
+MIT License — see [`LICENSE`](LICENSE).

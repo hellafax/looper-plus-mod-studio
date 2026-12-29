@@ -1,0 +1,22 @@
+# Strictly ignore proprietary firmware binaries, installers, and RE databases
+*.rbin
+*.bin
+*.elf
+*.exe
+*.msi
+*.cab
+*.dmg
+*.pkg
+FirmwareFile
+UpdateImage*
+ghidra_*
+*.gpr
+*.rep/
+
+# Python / Node / OS artifacts
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+.DS_Store
+Thumbs.db

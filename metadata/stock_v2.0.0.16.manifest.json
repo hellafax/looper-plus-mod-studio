@@ -1,0 +1,47 @@
+{
+  "source_file": "UpdateImage.rbin",
+  "source_size": 839456,
+  "source_sha256": "a1e1b6bde48afebbd244696b9107f18398b5564de7fbdf20ef0319324b75ac95",
+  "regions": [
+    {
+      "region_index": 0,
+      "name": "bootloader",
+      "copyright": "Copyright 2024 inMusic Brands",
+      "copyright_hex": "436f70797269676874203230323420696e4d75736963204272616e6473000000",
+      "peripheral_id": "0x0763001E",
+      "version_u32": "0x01010017",
+      "version_str": "1.1.0.23",
+      "base_addr": "0x6002D000",
+      "sections": [
+        {
+          "index": 0,
+          "file": "bootloader.bin",
+          "target_addr": "0x6002D000",
+          "data_offset": "0x54",
+          "length": 82248,
+          "crc32": "0xE9F28D07"
+        }
+      ]
+    },
+    {
+      "region_index": 1,
+      "name": "app",
+      "copyright": "Copyright 2024 inMusic Brands",
+      "copyright_hex": "436f70797269676874203230323420696e4d75736963204272616e6473000000",
+      "peripheral_id": "0x0763001E",
+      "version_u32": "0x02000010",
+      "version_str": "2.0.0.16",
+      "base_addr": "0x60045000",
+      "sections": [
+        {
+          "index": 0,
+          "file": "app.bin",
+          "target_addr": "0x60045000",
+          "data_offset": "0x54",
+          "length": 757040,
+          "crc32": "0xC2595026"
+        }
+      ]
+    }
+  ]
+}
