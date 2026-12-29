@@ -2,7 +2,7 @@
 
 [![CI Verification](https://github.com/hellafax/looper-plus-mod-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/hellafax/looper-plus-mod-studio/actions/workflows/ci.yml)
 
-An unofficial, zero-install **WebMIDI** firmware patcher, dry-run probe, and stock recovery utility for the **Sheeran Looper+** (`v2.0.0.16`).
+An unofficial, zero-install browser firmware patcher, dry-run probe, and stock recovery utility (**Sheeran Looper+ Mod Studio**) for the **Sheeran Looper+** (`v2.0.0.16`).
 
 Adds **independent, click-free recorded loop playback volume**—leaving your live dry guitar/mic monitoring at 100% and saved SD WAV loops untouched—controllable directly from the pedal's **360° navigation knob** (with an auto-hiding `"LOOP VOL XX%"` LCD banner) and/or **USB / DIN MIDI CC** (`CC 7`, `CC 20`, `CC 21`).
 
@@ -39,7 +39,7 @@ Adds **independent, click-free recorded loop playback volume**—leaving your li
 
 > **New to this?** Read the step-by-step, jargon-free **[Easy Setup Guide (`docs/USER_GUIDE.md`)](docs/USER_GUIDE.md)**!
 
-1. **Open `index.html`** in **Microsoft Edge** or **Google Chrome** over `https://` (e.g., GitHub Pages) or `http://localhost` (WebMIDI SysEx requires a secure context).
+1. **Open `index.html`** (**Sheeran Looper+ Mod Studio**) in **Microsoft Edge** or **Google Chrome** over `https://` (e.g., GitHub Pages) or `http://localhost` (browser USB-MIDI SysEx requires a secure context).
 2. **Locate your stock `v2.0.0.16` `UpdateImage.rbin`:**
    * **Windows:** After running the official updater, browse directly to:
      `C:\Program Files (x86)\Sheeran\Looper + Firmware Updater\UpdateImage.rbin`
@@ -56,7 +56,7 @@ Adds **independent, click-free recorded loop playback volume**—leaving your li
 ## Repository Structure
 
 ```text
-├── index.html                           # Self-contained WebMIDI Mod Studio (GitHub Pages ready)
+├── index.html                           # Self-contained Sheeran Looper+ Mod Studio (GitHub Pages ready)
 ├── docs/
 │   ├── USER_GUIDE.md                    # Plain-English step-by-step setup & recovery guide
 │   ├── ARCHITECTURE.md                  # Project summary, memory map, SysEx spec & patch layout
