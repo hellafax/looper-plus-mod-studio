@@ -315,7 +315,7 @@
       <div class="hint" style="font-size:0.86rem; color:var(--text); margin:6px 0 4px 0;">
         <strong>4.</strong> <strong>Let go</strong> as soon as the screen says <strong>UPDATE MODE</strong>. <span class="small">(9V wall power is not strictly required to enter UPDATE MODE, but is best practice to ensure a reliable update.)</span>
       </div>
-      <div class="small" style="color:#fca5a5;">Caution: Hold all three—do not hold only the Dial + Right Footswitch (that opens Factory Reformat).</div>
+      <div class="small" style="color:#fca5a5;">Caution: Hold all three—do not hold only the <strong>Round Dial + Right Footswitch</strong> (that opens Factory Reformat).</div>
       <div class="row" style="margin-top:12px;">
         <button id="wizBtnConnect" class="primary btn-lg">
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v10"/><path d="M8 6l4-4 4 4"/><rect x="4" y="12" width="16" height="8" rx="2"/></svg>
@@ -370,7 +370,7 @@
         </button>
       </div>
       <div class="progress-wrap"><div class="progress-bar" id="wizProgress"></div></div>
-      <div class="small" id="wizStatusText">Complete Steps 1 &amp; 2 and check the yellow box above to unlock installation.</div>
+      <div class="small" id="wizStatusText">To unlock installation, please complete: Step 1 (click "Connect &amp; Check Pedal" in UPDATE MODE) → Step 2 (click "Choose UpdateImage.rbin") → check the yellow acknowledgment box above.</div>
       <div class="wiz-done" id="wizDoneBox">
         <strong>🎉 All Done! Your pedal is restarting into Play Mode.</strong><br>
         You can safely close this browser tab now. Record a loop and turn the round 360° dial to adjust loop playback volume!
@@ -668,10 +668,10 @@
         <strong>Hardware Recovery Procedure (Always Available):</strong>
         <ul>
           <li>Turn the pedal completely OFF.</li>
-          <li>Hold <strong>Encoder Push + Footswitch 1 (Left) + Footswitch 2 (Right)</strong> together while powering the pedal ON.</li>
-          <li>Release once the screen shows <strong>UPDATE MODE</strong> (the Secondary Bootloader is write-protected below <code>0x6002D000</code> and cannot be overwritten).</li>
+          <li>Hold <strong>Round Dial + Left Footswitch + Right Footswitch</strong> together while powering the pedal ON.</li>
+          <li>Release once the screen shows <strong>UPDATE MODE</strong> (your pedal's built-in recovery system is write-protected below <code>0x6002D000</code> and cannot be overwritten).</li>
           <li>Click <strong>Run Read-Only Dry-Run Probe</strong>, then click <strong>1-Click Restore Stock Region 1</strong> — or run the official <em>Sheeran Looper+ Firmware Updater</em> anytime.</li>
-          <li><strong style="color:#fca5a5;">CAUTION:</strong> Do <strong>NOT</strong> hold <em>Encoder Push + FS 2</em> alone at power-up (that enters Factory Reformat).</li>
+          <li><strong style="color:#fca5a5;">CAUTION:</strong> Do <strong>NOT</strong> hold <em>Round Dial + Right Footswitch</em> alone at power-up (that enters Factory Reformat).</li>
         </ul>
       </div>
     </div>
@@ -990,9 +990,9 @@
 
     if (!flashing && $('wizDoneBox').style.display !== 'block') {
       const missing = [];
-      if (!step1Done) missing.push('Step 1 (connect pedal in UPDATE MODE)');
-      if (!fwOk) missing.push('Step 2 (select UpdateImage.rbin)');
-      if (!riskOk) missing.push('check the yellow acknowledgment box at the top');
+      if (!step1Done) missing.push('Step 1 (click "Connect & Check Pedal" in UPDATE MODE)');
+      if (!fwOk) missing.push('Step 2 (click "Choose UpdateImage.rbin")');
+      if (!riskOk) missing.push('check the yellow acknowledgment box above');
       $('wizStatusText').textContent = missing.length === 0
         ? 'Ready! Click "Install Loop Volume Mod" (or "Restore 100% Factory Original") above.'
         : `To unlock installation, please complete: ${missing.join(' → ')}.`;
@@ -1377,8 +1377,8 @@
         $('piReg1').textContent = `v${fmtVersion(appVer)} (Active — ready for Live MIDI CC test!)`;
         setBadge($('pedalModeBadge'), `App Mode v${fmtVersion(appVer)}`, 'ok');
         setBadge($('wizPedalBadge'), 'In Play Mode — Need UPDATE MODE', 'warn');
-        $('wizPedalText').textContent = `Connected to "${model}" in normal Play Mode. To install, unplug power, hold Dial + Left FS + Right FS while plugging in 9V power until UPDATE MODE appears, then click Connect & Check Pedal again.`;
-        log(`Pedal is in normal App Mode (v${fmtVersion(appVer)}). You can test Live MIDI Volume in Section 5 right now! To flash firmware, enter UPDATE MODE (hold Enc Push + FS1 + FS2 on power-up).`, 'ok');
+        $('wizPedalText').textContent = `Connected to "${model}" in normal Play Mode. To install, power the pedal OFF, hold Round Dial + Left Footswitch + Right Footswitch while powering ON until UPDATE MODE appears, then click "Connect & Check Pedal" again.`;
+        log(`Pedal is in normal App Mode (v${fmtVersion(appVer)}). You can test Live MIDI Volume in Section 5 right now! To flash firmware, enter UPDATE MODE (hold Round Dial + Left Footswitch + Right Footswitch on power-up).`, 'ok');
         updateButtons();
         return;
       }
@@ -1412,7 +1412,7 @@
         $('piReg0').textContent = 'Not in UPDATE MODE';
         $('piReg1').textContent = 'Not in UPDATE MODE';
         setBadge($('pedalModeBadge'), 'App Mode (Not Bootloader)', 'warn');
-        log(`Device is in normal App Mode (${e.message}). Hold Enc Push + FS1 + FS2 on power-up (or click "Reboot to Update Mode").`, 'warn');
+        log(`Device is in normal App Mode (${e.message}). Hold Round Dial + Left Footswitch + Right Footswitch on power-up (or click "Reboot to Update Mode").`, 'warn');
       }
     } catch (e) {
       setBadge($('pedalModeBadge'), 'No Response', 'err');
