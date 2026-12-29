@@ -31,16 +31,13 @@ Once installed, turning the **main round dial (360° knob)** while on the normal
 
 ## Step 1: Put Your Pedal Into `UPDATE MODE`
 
-1. **Turn the pedal completely OFF** (using the power button or unplugging power).
-2. Connect the **USB cable** between the pedal and your computer *(9V wall power or fresh AA batteries recommended before flashing)*.
-3. Press and **hold all three** of these controls at the same time:
-   * **Press down on the round 360° dial**
-   * **Left Footswitch (FS 1)**
-   * **Right Footswitch (FS 2)**
-4. While still holding all three, **turn the pedal ON** (via the power button or plugging in power).
-5. Once the pedal's screen says **`UPDATE MODE`**, let go!
+1. **Plug in 9V wall power** *(recommended over AA batteries for a reliable update)* and make sure the pedal is **turned OFF**.
+2. **Connect USB** between the pedal and your computer.
+3. **Hold all 3 controls below** while pressing the **Power button ON**:
+   * **`Plug in 9V Wall Power`** → **`Press Round Dial`** + **`Left Footswitch`** + **`Right Footswitch`** → **`Power ON (UPDATE MODE)`**
+4. **Let go** as soon as the pedal's screen says **`UPDATE MODE`**!
 
-> **⚠️ Caution:** Make sure you hold **both** footswitches + the dial. Holding *only* the dial + the Right Footswitch opens the pedal's Factory Reformat screen—if you ever see that by mistake, just unplug power and try again.
+> **⚠️ Caution:** Hold all three—do **not** hold only the **Round Dial + Right Footswitch** (that opens the pedal's Factory Reformat screen; if you ever see that by mistake, just power off and try again).
 
 ---
 
