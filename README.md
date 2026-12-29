@@ -56,7 +56,9 @@ Adds **independent, click-free recorded loop playback volume**—leaving your li
 ```text
 ├── index.html                           # Self-contained WebMIDI Mod Studio (GitHub Pages ready)
 ├── docs/
-│   └── ARCHITECTURE.md                  # Full reverse-engineering notes, memory map & SysEx spec
+│   ├── ARCHITECTURE.md                  # Project summary, memory map, SysEx spec & patch layout
+│   ├── HARDWARE_AND_SOFTWARE.md         # Full HG09 hardware teardown & 3-stage boot/software stack
+│   └── FIRMWARE_DISCOVERIES.md          # Deep-dive RE notes, hidden boot combos, DSP/UI hooks & caves
 ├── tools/
 │   ├── build_patch_blob.py              # ARMv7E-M Thumb-2 assembler & Capstone verifier
 │   └── rbin_tool.py                     # .rbin inspect / unpack / repack / Cortex-M7 ELF wrapper
@@ -87,7 +89,9 @@ This verifies:
 
 ## Technical Documentation
 
-See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the complete i.MX RT106x memory map, `.rbin` container layout, RBIN-over-MIDI-SysEx protocol, bootloader safety audit, DSP mixer hooks, and Stage 2 roadmap.
+* [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — Complete project summary, patch layout, and engineering notes.
+* [`docs/HARDWARE_AND_SOFTWARE.md`](docs/HARDWARE_AND_SOFTWARE.md) — Sheeran Looper+ (`HG09`) hardware teardown, i.MX RT106x memory layout, 3-stage boot chain, and software stack.
+* [`docs/FIRMWARE_DISCOVERIES.md`](docs/FIRMWARE_DISCOVERIES.md) — Hidden power-on key combos, DSP mixer addresses, UI/MIDI hooks, `.settings.json` limits, free code-cave map, and Stage 2+ mod ideas.
 
 ## License
 
