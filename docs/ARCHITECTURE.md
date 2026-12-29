@@ -15,7 +15,7 @@ Add **independent recorded loop playback volume** separate from live dry guitar/
 2. Externally via **USB-MIDI / DIN MIDI CC** (`CC 7` for Both Loops, `CC 20` for Track A, `CC 21` for Track B).
 
 ### Non-Redistribution Approach
-Following the model of community pedal mods such as `lolgab/mods-for-legacy-headrush`, **no proprietary Sheeran Loopers / inMusic Brands firmware binaries are bundled or redistributed**. Instead, the browser-based **Sheeran Looper+ Mod Studio** ([`looper_studio.html`](web/looper_studio.html)) runs 100% locally in Edge/Chrome: the user loads their own stock `UpdateImage.rbin` (already installed by the official updater on Windows at `C:\Program Files (x86)\Sheeran\Looper + Firmware Updater\UpdateImage.rbin`, or on macOS inside `Sheeran Looper+ Firmware Updater.app/Contents/Resources/UpdateImage.rbin`), customizes settings in the browser, and flashes **Region 1 (Application) only** over WebMIDI.
+Following the model of community pedal mods such as `lolgab/mods-for-legacy-headrush`, **no proprietary Sheeran Loopers / inMusic Brands firmware binaries are bundled or redistributed**. Instead, the browser-based **Sheeran Looper+ Mod Studio** ([`index.html`](../index.html)) runs 100% locally in Edge/Chrome: the user loads their own stock `UpdateImage.rbin` (already installed by the official updater on Windows at `C:\Program Files (x86)\Sheeran\Looper + Firmware Updater\UpdateImage.rbin`, or on macOS inside `Sheeran Looper+ Firmware Updater.app/Contents/Resources/UpdateImage.rbin`), customizes settings in the browser, and flashes **Region 1 (Application) only** directly over USB-MIDI.
 
 ---
 
@@ -131,7 +131,7 @@ Following the model of community pedal mods such as `lolgab/mods-for-legacy-head
 
 | File | Description |
 | :--- | :--- |
-| `web/looper_studio.html` | Self-contained **Sheeran Looper+ Mod Studio (`WebMIDI v1.6`)** — zero-install browser app (Edge/Chrome) with legal/safety disclaimer, read-only Dry-Run Probe, live configuration builder, progressive stages (Stage 0 / 1A / 1B / Final Release), Region-1-only flasher, 1-click Stock Recovery, Disconnect / Exit Update Mode, and Live MIDI CC Tester. |
+| `index.html` | Self-contained **Sheeran Looper+ Mod Studio (`v2.0`)** — zero-install browser app (Edge/Chrome) with Simple Wizard + Advanced Studio views, legal/safety disclaimer, read-only Dry-Run Probe, live configuration builder, progressive stages (Stage 0 / 1A / 1B / Final Release), Region-1-only flasher, 1-click Stock Recovery, Disconnect / Exit Update Mode, and Live MIDI CC Tester. |
 | `tools/build_patch_blob.py` | Explicit ARMv7E-M Thumb-2 assembler & Capstone verifier for the 488-byte code blob. |
 | `tools/rbin_tool.py` | CLI tool to inspect, unpack, repack (`--regions`), verify round-trip, and ELF-wrap (`--scatter-table` with `__decompress1` RLE support) `.rbin` firmware images. |
 | `firmware/manifest.json` | Region 0 & Region 1 metadata, offsets, lengths, and stock CRC-32 checksums (no proprietary binary payload). |
@@ -141,7 +141,7 @@ Following the model of community pedal mods such as `lolgab/mods-for-legacy-head
 
 ## 8. Key Engineering Lessons & Future Roadmap
 
-* **Windows 11 Chromium WebMIDI Quirk:** Chromium's `winmm.dll` backend can freeze a browser tab when a USB-MIDI device resets its USB controller while a WebMIDI session is active. Resolved cleanly by (1) using `info[+0x0C]` in `0x70` so Dry-Run Probe never triggers an App-Mode reboot, (2) removing blocking `.close()` calls inside `onstatechange`, and (3) painting the green `"FLASH COMPLETE"` status *before* sending `0xC1`.
+* **Windows 11 Chromium USB-MIDI Quirk:** Chromium's `winmm.dll` backend can freeze a browser tab when a USB-MIDI device resets its USB controller while **Sheeran Looper+ Mod Studio** has an active MIDI session. Resolved cleanly by (1) using `info[+0x0C]` in `0x70` so Dry-Run Probe never triggers an App-Mode reboot, (2) removing blocking `.close()` calls inside `onstatechange`, and (3) painting the green `"FLASH COMPLETE"` status *before* sending `0xC1`.
 * **Future Stage 2 Ideas:**
   1. Persist `"LOOPVOL"` in `/.settings.json` (verifying total JSON stays ≤ 512 bytes).
   2. Trigger `"LOOP VOL XX%"` LCD feedback on external MIDI CC changes as well as encoder turns.
