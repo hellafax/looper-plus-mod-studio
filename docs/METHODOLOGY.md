@@ -100,3 +100,69 @@ Documenting what broke—and how it was solved—is often the most valuable part
 1. **Dry-Run Probe (`Stage 0`):** Verified `0x70`, `0xC2`, and `0xC4(0/1)` read back exact stock versions and CRCs (`v1.1.0.23` / `0xE9F28D07` and `v2.0.0.16` / `0xC2595026`) with zero flash writes.
 2. **Minimal Hook (`Stage 1A`):** Flashed only the 8-byte MIDI CC hook (`0x2023F1C8`) + code cave (`0x600B6C34`) to Region 1, verifying CRC-32 validation and clean reboot.
 3. **Full Release (`Stage 1B` / `v2.0`):** Flashed the 360° encoder + direct tick hook + auto-hiding `"LOOP VOL XX%"` LCD banner + MIDI CC `7`/`20`/`21`, confirming smooth, click-free independent loop playback volume on real hardware.
+
+---
+
+## 8. Reusable AI Prompt Playbook (Across Toolsets)
+
+If you want to replicate this workflow on another embedded audio pedal or firmware update package, the prompts below are structured for high success across **Agentic IDEs** (Antigravity, Cursor, Claude Code) paired with **Ghidra MCP** and standard Linux CLI tools. Replace `<placeholders>` with your target details.
+
+### Phase 1 — Read-Only Installer & Firmware Recon *(Terminal / Coding Agent)*
+> ```text
+> Keep everything strictly read-only and never modify anything in <original-dir>/.
+> Inspect <work-dir>/<installer-or-firmware-file>:
+> 1. Run `file`, `binwalk`, `binwalk -E -N` (entropy), and a targeted `strings` scan.
+> 2. Identify any installer wrapper (MSI, Inno, NSIS, ZIP/CAB) and extract payloads into <work-dir>/extracted/.
+> 3. Report magic bytes, header fields, checksums, whether the firmware is uncompressed/compressed/encrypted, and any clues about the target MCU/CPU architecture.
+> 4. If a host updater binary is present, load it in @ghidra MCP and document the firmware container format and USB/MIDI/HID transfer protocol.
+> ```
+
+### Phase 2 — Container Tooling & Scatter-Loaded ELF Wrapping *(Python Coding Agent)*
+> ```text
+> Based on the documented firmware container format, write a non-destructive Python CLI tool (`tools/fw_tool.py`) with subcommands:
+> - `inspect`: print headers, region offsets, base addresses, and verify CRC-32/checksums.
+> - `unpack` / `pack [--regions]`: split regions and verify a byte-for-byte SHA-256 identical round-trip.
+> - `wrap-elf [--scatter-table ADDR:COUNT]`: wrap raw ARM Cortex-M binaries into an ET_EXEC ELF with `.ARM.attributes`, vector-table symbols, and pre-populated RAM segments (supporting ARM scatter-load copy, zeroinit, and `__decompress1` RLE) so Ghidra auto-analyzes RAM-resident code and C++ RTTI.
+> ```
+
+### Phase 3 — Bootloader Safety & Recovery Audit *(Ghidra MCP Agent — Run BEFORE Touching App Code!)*
+> ```text
+> Using @ghidra on <work-dir>/firmware/bootloader.elf (strictly read-only):
+> 1. Trace from Reset_Handler through the update/recovery state machine.
+> 2. Verify every integrity or authentication check performed on the Application region both during flashing and at boot (e.g., CRC-32 only vs. RSA/ECDSA/HAB secure boot or anti-rollback).
+> 3. Document flash write-protection boundaries (can the application region be flashed independently while leaving the bootloader untouched?).
+> 4. Document every hardware recovery trigger (button-hold combos at power-on, invalid-CRC fallback, or software reboot commands) and give a clear brick-risk verdict.
+> ```
+
+### Phase 4 — DSP, UI & Control-Hook Mapping *(Ghidra MCP Agent on `app.elf`)*
+> ```text
+> Using @ghidra on <work-dir>/firmware/app.elf (strictly read-only):
+> 1. Audio/DSP Path: Locate the main audio callback and mixer/looper classes (via C++ RTTI or audio strings). Identify exact RAM gain variables, LUTs, and whether playback gain is independent of dry passthrough and recording buffers.
+> 2. Control Hooks: Locate unused stubs or jump tables for rotary encoders, footswitches, menus, and incoming MIDI (Note/CC/PC).
+> 3. Persistence: Inspect how settings are stored (JSON/struct/flash sector limits) and check stock-rollback compatibility.
+> 4. Code Caves: Scan the raw application binary for zero-filled/0xFF alignment padding inside existing bounds (zero size change) and recommend the lowest-risk Stage 1 PoC.
+> ```
+
+### Phase 5 — Verified Machine-Code Patch Generator *(Python + Capstone Agent)*
+> ```text
+> Write a self-contained Python patch builder (`tools/build_patch_blob.py`) targeting <MCU-ISA, e.g. ARMv7E-M Thumb-2> at code cave <0xADDRESS>:
+> - Place a fixed 16-byte configuration struct (`PATCH_CFG`) at the start of the cave so parameters can be edited later without re-assembling instructions.
+> - Enforce 8-byte AAPCS stack alignment before any C/C++ firmware calls and guard uninitialized RAM state with a 32-bit magic word.
+> - Automatically disassemble every emitted instruction with Capstone (`CS_ARCH_ARM, CS_MODE_THUMB`), asserting zero disassembly gaps and printing exact symbol addresses and literal pool values.
+> ```
+
+### Phase 6 — Zero-Install Browser Flasher & Verification CI *(Frontend + QA Agent)*
+> ```text
+> Build a single-file, zero-dependency WebMIDI HTML app (`index.html`) that:
+> 1. Never bundles proprietary firmware — loads the user's own stock file locally, verifies expected CRC-32 and exact stock bytes at every hook site before patching.
+> 2. Includes a prominent unofficial/no-warranty/at-own-risk disclaimer with a mandatory checkbox interlock before unlocking flashing.
+> 3. Strictly enforces flashing the Application region ONLY (hard-blocking bootloader writes) and provides 1-click Stock Recovery + Read-Only Dry-Run Probe.
+> 4. Offers both a Simple Wizard mode for everyday users and an Advanced Studio mode for live parameter tuning.
+> 5. Add an automated test script (`tests/verify_repo.py`) and GitHub Actions CI that verify Capstone disassembly, byte-for-byte sync between the Python assembler and `index.html`, JS syntax/SysEx round-trips, and zero proprietary binaries in the repo.
+> ```
+
+### Tips That Consistently Improve AI Accuracy in Reverse Engineering
+* **Always ask for Capstone disassembly verification:** Never trust hand-assembled hex bytes from an LLM without an automated Capstone decode + zero-gap assertion.
+* **Separate "read-only audit" from "patch generation":** Forcing a dedicated bootloader safety audit first prevents premature patching and uncovers write-protection/recovery combos early.
+* **Verify exact wire bit-order from disassembly:** For custom protocols (like 7-bit SysEx packing), ask the agent to cite the exact shift/mask instructions from the bootloader binary and write a 1..200-byte round-trip unit test.
+* **Keep a strict Stage 0 → Stage 1A → Stage 1B progression:** Prove read-only communication first, then an 8-byte non-UI hook, then UI/display hooks—testing rollback safety at every step.
