@@ -4,7 +4,7 @@ build_patch_blob.py — Assemble and Capstone-verify the ARMv7E-M Thumb-2 machin
 code blob for Sheeran Looper+ v2.0.0.16 (Region 1, XIP Flash cave @ 0x600B6C34).
 
 Layout at 0x600B6C34 (app.bin offset 0x71C34, 972 bytes of zero padding):
-  0x600B6C34 (16 bytes): PATCH_CFG struct (editable directly in WebMIDI Studio)
+  0x600B6C34 (16 bytes): PATCH_CFG struct (editable directly in Sheeran Looper+ Mod Studio)
     +0x00 u8  magic       = 0x53 ('S')
     +0x01 u8  flags       = bit0:midi_en, bit1:enc_en, bit2:osd_en,
                             bit3:midi_omni, bit4:enc_invert
