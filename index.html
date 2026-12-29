@@ -212,7 +212,22 @@
   .wizard-num {
     display: inline-flex; align-items: center; justify-content: center;
     width: 28px; height: 28px; border-radius: 50%; background: #1d4ed8; color: #fff;
-    font-weight: 700; font-size: 0.9rem; flex-shrink: 0;
+    font-weight: 700; font-size: 0.9rem; flex-shrink: 0; transition: background 0.15s;
+  }
+  .wizard-num.done { background: #15803d; }
+  .wizard-step.drag { border-color: var(--accent); background: #18233d; }
+  .key-flow {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0 6px 0;
+  }
+  .key-pill {
+    display: inline-flex; align-items: center; padding: 5px 10px; border-radius: 7px;
+    background: var(--panel-2); border: 1px solid #3b4b6b; font-size: 0.82rem; font-weight: 700; color: #e2e8f0;
+  }
+  .key-pill.pwr { border-color: #16a34a; background: #052e16; color: #86efac; }
+  .key-plus { color: var(--muted); font-weight: 700; font-size: 0.85rem; }
+  .browser-warn {
+    display: none; background: #2b0909; border: 1px solid #ef4444; border-left: 4px solid #ef4444;
+    border-radius: 10px; padding: 12px 16px; margin-bottom: 14px; font-size: 0.88rem; color: #fecaca;
   }
   .wizard-title { font-size: 1.08rem; font-weight: 700; display: inline-flex; align-items: center; gap: 10px; }
   .btn-lg { padding: 12px 20px; font-size: 0.96rem; border-radius: 9px; }
@@ -238,7 +253,7 @@
           <rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="14" r="2.2"/><circle cx="16" cy="14" r="2.2"/><line x1="7" y1="8" x2="17" y2="8"/>
         </svg>
         Sheeran Looper+ Mod Studio
-        <span class="badge">v2.0</span>
+        <span class="badge">v2.1</span>
       </h1>
       <div class="subtitle">Independent Loop Playback Volume — Zero-Install Browser Installer &amp; Stock Recovery</div>
     </div>
@@ -247,9 +262,15 @@
         <button id="btnModeWizard" class="mode-btn active" type="button">Simple Wizard</button>
         <button id="btnModeAdvanced" class="mode-btn" type="button">Advanced Studio</button>
       </div>
-      <div id="midiStatusBadge" class="badge warn">USB-MIDI: Not Connected</div>
+      <div id="midiStatusBadge" class="badge warn hidden">USB-MIDI: Not Connected</div>
     </div>
   </header>
+
+  <!-- BROWSER COMPATIBILITY BANNER (SHOWN ONLY IF SAFARI / FIREFOX) -->
+  <div id="browserWarnBanner" class="browser-warn">
+    <strong>Browser Not Supported for USB Pedal Connection:</strong>
+    Please open this page in <strong>Microsoft Edge</strong> or <strong>Google Chrome</strong> (Safari and Firefox do not support USB-MIDI connections).
+  </div>
 
   <!-- LEGAL / SAFETY DISCLAIMER -->
   <div class="disclaimer">
@@ -261,12 +282,12 @@
     Modifying device firmware is provided <strong>"AS IS" with NO WARRANTY of any kind</strong> and may void your manufacturer warranty or cause unexpected behavior.
     <br><br>
     <strong>Safety Guarantees:</strong>
-    (1) No proprietary firmware is bundled — your stock firmware file stays 100% local in your browser.
-    (2) Only <strong>Region 1 (Application)</strong> is ever flashed — <strong>Region 0 (Secondary Bootloader) is never touched</strong>.
+    (1) No proprietary firmware is included — your stock file stays 100% local in your browser.
+    (2) Only the <strong>main looper software</strong> is updated — your pedal's built-in <strong>UPDATE MODE recovery system is never touched</strong>, so you can always go back to factory stock.
     (3) Always use a <strong>9V DC wall power supply</strong> (never AA batteries) and a direct USB cable.
     <label>
       <input type="checkbox" id="chkAcceptRisk">
-      I understand this is an unofficial mod without manufacturer permission, provided with no warranty, and I accept all risk before unlocking flashing.
+      I understand this is an unofficial mod without manufacturer permission, provided with no warranty, and I accept all risk before unlocking installation.
     </label>
   </div>
 
@@ -274,13 +295,22 @@
   <div id="wizardView">
     <div class="wizard-step">
       <div class="wizard-step-head">
-        <span class="wizard-title"><span class="wizard-num">1</span> Put Your Pedal in UPDATE MODE &amp; Connect</span>
+        <span class="wizard-title"><span class="wizard-num" id="wizNum1">1</span> Put Your Pedal in UPDATE MODE &amp; Connect</span>
         <span id="wizPedalBadge" class="badge">Not Connected</span>
       </div>
       <div class="hint" style="font-size:0.86rem; color:var(--text);">
-        Unplug 9V power, connect USB to your computer, then <strong>hold the Round Dial + Left Footswitch + Right Footswitch</strong> together while plugging in <strong>9V wall power</strong>. Release once the screen says <strong>UPDATE MODE</strong>.
-        <br><span class="small" style="color:#fca5a5;">Caution: Hold all three—do not hold only the Dial + Right Footswitch (that opens Factory Reformat).</span>
+        Unplug power, connect USB to your computer, then <strong>hold all 3 controls below</strong> while plugging in 9V wall power. Release once the screen says <strong>UPDATE MODE</strong>:
       </div>
+      <div class="key-flow" aria-label="Three button hold sequence">
+        <span class="key-pill">Press Round Dial</span>
+        <span class="key-plus">+</span>
+        <span class="key-pill">Left Footswitch</span>
+        <span class="key-plus">+</span>
+        <span class="key-pill">Right Footswitch</span>
+        <span class="key-plus">→</span>
+        <span class="key-pill pwr">Plug in 9V Wall Power</span>
+      </div>
+      <div class="small" style="color:#fca5a5;">Caution: Hold all three—do not hold only the Dial + Right Footswitch (that opens Factory Reformat).</div>
       <div class="row" style="margin-top:12px;">
         <button id="wizBtnConnect" class="primary btn-lg">
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v10"/><path d="M8 6l4-4 4 4"/><rect x="4" y="12" width="16" height="8" rx="2"/></svg>
@@ -291,13 +321,13 @@
       <div class="small" id="wizPedalText">Waiting for pedal connection...</div>
     </div>
 
-    <div class="wizard-step">
+    <div class="wizard-step" id="wizStep2">
       <div class="wizard-step-head">
-        <span class="wizard-title"><span class="wizard-num">2</span> Pick Your Stock <code>UpdateImage.rbin</code> File</span>
+        <span class="wizard-title"><span class="wizard-num" id="wizNum2">2</span> Pick Your Stock <code>UpdateImage.rbin</code> File</span>
         <span id="wizFwBadge" class="badge">No File Selected</span>
       </div>
       <div class="hint" style="font-size:0.86rem;">
-        Your stock file stays 100% private in your browser and is used both to apply the volume mod and to let you undo back to factory stock anytime.
+        Click the button below <strong>or drag &amp; drop</strong> your stock <code>UpdateImage.rbin</code> file anywhere on this box. It stays 100% private in your browser and also lets you restore factory stock anytime.
       </div>
       <div class="row" style="margin-top:10px;">
         <button id="wizBtnPickFile" class="primary btn-lg">
@@ -939,12 +969,29 @@
     $('btnFlashStock').disabled = !(riskOk && midiOk && blOk && fwOk) || flashing;
     $('btnCancelFlash').disabled = !flashing;
 
-    // Sync Simple Wizard buttons
+    // Sync Simple Wizard buttons, step checkmarks & dynamic readiness guidance
     $('wizBtnConnect').disabled = flashing;
     $('wizBtnExit').disabled = !(midiOk && blOk) || flashing;
     $('wizBtnPickFile').disabled = flashing;
     $('wizBtnInstall').disabled = !(riskOk && midiOk && blOk && fwOk) || flashing;
     $('wizBtnRestore').disabled = !(riskOk && midiOk && blOk && fwOk) || flashing;
+
+    const n1 = $('wizNum1'), n2 = $('wizNum2');
+    const step1Done = midiOk && blOk;
+    n1.textContent = step1Done ? '✓' : '1';
+    n1.classList.toggle('done', step1Done);
+    n2.textContent = fwOk ? '✓' : '2';
+    n2.classList.toggle('done', fwOk);
+
+    if (!flashing && $('wizDoneBox').style.display !== 'block') {
+      const missing = [];
+      if (!step1Done) missing.push('Step 1 (connect pedal in UPDATE MODE)');
+      if (!fwOk) missing.push('Step 2 (select UpdateImage.rbin)');
+      if (!riskOk) missing.push('check the yellow acknowledgment box at the top');
+      $('wizStatusText').textContent = missing.length === 0
+        ? 'Ready! Click "Install Loop Volume Mod" (or "Restore 100% Factory Original") above.'
+        : `To unlock installation, please complete: ${missing.join(' → ')}.`;
+    }
   }
 
   // =========================================================================
@@ -1633,12 +1680,27 @@
     const isWiz = mode === 'wizard';
     $('wizardView').classList.toggle('hidden', !isWiz);
     $('advancedView').classList.toggle('hidden', isWiz);
+    $('midiStatusBadge').classList.toggle('hidden', isWiz);
     $('btnModeWizard').classList.toggle('active', isWiz);
     $('btnModeAdvanced').classList.toggle('active', !isWiz);
   }
   $('btnModeWizard').addEventListener('click', () => setUiMode('wizard'));
   $('btnModeAdvanced').addEventListener('click', () => setUiMode('advanced'));
   $('lnkSwitchAdvanced').addEventListener('click', e => { e.preventDefault(); setUiMode('advanced'); });
+
+  // Drag-and-drop support directly on Simple Wizard Step 2 card
+  const wiz2 = $('wizStep2');
+  wiz2.addEventListener('dragover', e => { e.preventDefault(); wiz2.classList.add('drag'); });
+  wiz2.addEventListener('dragleave', () => wiz2.classList.remove('drag'));
+  wiz2.addEventListener('drop', e => {
+    e.preventDefault(); wiz2.classList.remove('drag');
+    if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+  });
+
+  // Upfront browser compatibility check (Safari / Firefox warning)
+  if (!navigator.requestMIDIAccess) {
+    $('browserWarnBanner').style.display = 'block';
+  }
 
   // Wizard quick actions (delegating directly to the same verified engine)
   $('wizBtnConnect').addEventListener('click', async () => {
@@ -1667,12 +1729,15 @@
   $('wizBtnInstall').addEventListener('click', async () => {
     // Ensure recommended Final Release Preset is active before flashing
     document.querySelector('.stage-btn[data-stage="release"]').click();
-    $('btnFlashPatched').click();
+    const res = buildPatchedRegion1();
+    if (!res) return;
+    if (!confirm('Install Loop Volume Mod onto your Sheeran Looper+ pedal?\n\nOnly the main looper software will be updated. Your pedal\'s built-in UPDATE MODE recovery system will NOT be touched, so you can always restore factory stock.\n\nEnsure 9V DC wall power is plugged in!')) return;
+    await flashRegion1(res.payload, 'Loop Volume Mod');
   });
   $('wizBtnRestore').addEventListener('click', () => $('btnFlashStock').click());
 
   refreshConfigSummary();
-  log('Sheeran Looper+ Mod Studio v2.0 loaded (Simple Wizard + Advanced Studio).');
+  log('Sheeran Looper+ Mod Studio v2.1 loaded (Simple Wizard + Advanced Studio).');
 })();
 </script>
 </body>
