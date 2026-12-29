@@ -14,7 +14,7 @@ Adds **independent, click-free recorded loop playback volume**—leaving your li
 > * Provided **"AS IS" with NO WARRANTY of any kind** — use entirely at your own risk.
 > * **No proprietary firmware is included or redistributed** in this repository. You must supply your own stock `UpdateImage.rbin` (from the official `v2.0.0.16` updater), which is processed 100% locally in your browser.
 > * Only **Region 1 (Main Application)** is ever flashed; **Region 0 (Secondary Bootloader `v1.1.0.23`) is never modified**.
-> * Always power the pedal from a **9V DC wall power supply** (never AA batteries) when flashing.
+> * Use reliable power (**9V DC wall power** recommended, or fresh AA batteries) when flashing.
 
 ---
 
@@ -45,7 +45,7 @@ Adds **independent, click-free recorded loop playback volume**—leaving your li
      `C:\Program Files (x86)\Sheeran\Looper + Firmware Updater\UpdateImage.rbin`
    * **macOS:** Right-click `Sheeran Looper+ Firmware Updater.app` → *Show Package Contents* → `Contents/Resources/UpdateImage.rbin`.
 3. **Enter `UPDATE MODE` on the pedal:**
-   * Unplug 9V power, then hold **Encoder Push + Footswitch 1 (Left) + Footswitch 2 (Right)** while plugging in **9V DC wall power**. Release once the screen shows **`UPDATE MODE`**.
+   * Turn the pedal completely OFF, connect USB, then hold **Encoder Push + Footswitch 1 (Left) + Footswitch 2 (Right)** while powering the pedal ON. Release once the screen shows **`UPDATE MODE`**.
    * *(⚠️ Do **NOT** hold Encoder Push + FS 2 alone — that enters Factory Reformat.)*
 4. **Connect, Probe & Flash:**
    * Click **Connect USB-MIDI** → **Run Read-Only Dry-Run Probe** → drop `UpdateImage.rbin` → accept the disclaimer → choose **Final Release Preset** (or **Stage 1A** first) → click **Flash Patched Region 1 via USB-MIDI**.
