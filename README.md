@@ -63,6 +63,7 @@ Adds **independent, click-free recorded loop playback volume**—leaving your li
 │   ├── HARDWARE_AND_SOFTWARE.md         # Full HG09 hardware teardown & 3-stage boot/software stack
 │   ├── FIRMWARE_DISCOVERIES.md          # Deep-dive RE notes, hidden boot combos, DSP/UI hooks & caves
 │   ├── METHODOLOGY.md                   # End-to-end RE & patching walkthrough (tools, pitfalls & fixes)
+│   ├── WEB_APP_TEST_PLAN.md             # Executable automated & mocked-pedal test plan (TC-01..TC-16)
 │   └── ROADMAP.md                       # Ranked community wish list, Quick Hits & Stage 2+ ideas
 ├── tools/
 │   ├── build_patch_blob.py              # ARMv7E-M Thumb-2 assembler & Capstone verifier
@@ -98,6 +99,7 @@ This verifies:
 * [`docs/HARDWARE_AND_SOFTWARE.md`](docs/HARDWARE_AND_SOFTWARE.md) — Sheeran Looper+ (`HG09`) hardware teardown, i.MX RT106x memory layout, 3-stage boot chain, and software stack.
 * [`docs/FIRMWARE_DISCOVERIES.md`](docs/FIRMWARE_DISCOVERIES.md) — Hidden power-on key combos, DSP mixer addresses, UI/MIDI hooks, `.settings.json` limits, free code-cave map, and Stage 2+ mod ideas.
 * [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md) — End-to-end reverse-engineering & patching walkthrough (Hyper-V Linux VM + Windows test host, installer teardown, Thumb-2 patch design, and real-world bugs/fixes).
+* [`docs/WEB_APP_TEST_PLAN.md`](docs/WEB_APP_TEST_PLAN.md) — Executable test plan (`TC-01`–`TC-16`) covering unit sync, mocked-pedal browser E2E, fault injection, and real-hardware smoke checks.
 * [`docs/ROADMAP.md`](docs/ROADMAP.md) — Prioritized community wish list, Quick Hits, and risk/effort breakdown for future releases.
 
 ## License
