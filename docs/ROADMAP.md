@@ -8,7 +8,7 @@ This roadmap aligns real-world **Sheeran Looper+** owner feedback (Reddit `r/Loo
 
 * **What owners love:** Stadium-grade footswitches, intuitive 4-mode looping (`Single`, `Multi`, `Sync`, `Song`), 32-bit / 44.1 kHz audio, 128 loop slots (~4.1 GB internal SD), and class-compliant USB audio/MIDI.
 * **Recurring community complaints & gaps:**
-  1. **No independent loop / track volume control** (no physical track faders like Boss RC-500; no MIDI CC track volume like Sheeran Looper X's `CC 14` / `CC 15`). *(✅ Solved by `WebMIDI v2.0`!)*
+  1. **No independent loop / track volume control** (no physical track faders like Boss RC-500; no MIDI CC track volume like Sheeran Looper X's `CC 14` / `CC 15`). *(✅ Solved by **Sheeran Looper+ Mod Studio v2.0**!)*
   2. **Note-only MIDI implementation:** Hardcoded to 11 MIDI Notes (`7, 8, 11, 12, 17, 29, 34, 45, 49, 65, 66`) with zero stock MIDI CC support (a frequent frustration for Morningstar MC and Boss ES controller users).
   3. **No Kill-Dry / Dry Passthrough level** for parallel FX loops, mixers, or wet/dry rigs.
   4. **MIDI Clock sync quirks:** Syncs to individual *beats* rather than full 4/4 bars/measures, leading to downbeat drift with drum machines and DAWs.
