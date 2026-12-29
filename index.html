@@ -686,13 +686,24 @@
       </div>
       <div class="recovery-box">
         <strong>Hardware Recovery Procedure (Always Available):</strong>
-        <ul>
-          <li>Turn the pedal completely OFF.</li>
-          <li>Hold <strong>Round Dial + Left Footswitch + Right Footswitch</strong> together while powering the pedal ON.</li>
-          <li>Release once the screen shows <strong>UPDATE MODE</strong> (your pedal's built-in recovery system is write-protected below <code>0x6002D000</code> and cannot be overwritten).</li>
+        <ol style="margin:6px 0 8px 18px; padding:0; line-height:1.55;">
+          <li><strong>Plug in 9V wall power</strong> (recommended over AA batteries) and make sure the pedal is <strong>turned OFF</strong>.</li>
+          <li><strong>Connect USB</strong> between the pedal and your computer.</li>
+          <li><strong>Hold all 3 controls below</strong> while pressing the <strong>Power button ON</strong> — then <strong>let go</strong> as soon as the screen says <strong>UPDATE MODE</strong> (your pedal's built-in recovery system is write-protected below <code>0x6002D000</code> and cannot be overwritten).</li>
           <li>Click <strong>Run Read-Only Dry-Run Probe</strong>, then click <strong>1-Click Restore Stock Region 1</strong> — or run the official <em>Sheeran Looper+ Firmware Updater</em> anytime.</li>
-          <li><strong style="color:#fca5a5;">CAUTION:</strong> Do <strong>NOT</strong> hold <em>Round Dial + Right Footswitch</em> alone at power-up (that enters Factory Reformat).</li>
-        </ul>
+        </ol>
+        <div class="key-flow" aria-label="Hardware recovery button sequence">
+          <span class="key-pill">Plug in 9V Wall Power</span>
+          <span class="key-plus">→</span>
+          <span class="key-pill">Press Round Dial</span>
+          <span class="key-plus">+</span>
+          <span class="key-pill">Left Footswitch</span>
+          <span class="key-plus">+</span>
+          <span class="key-pill">Right Footswitch</span>
+          <span class="key-plus">→</span>
+          <span class="key-pill pwr">Power ON (UPDATE MODE)</span>
+        </div>
+        <div class="small" style="color:#fca5a5;"><strong>CAUTION:</strong> Hold all three—do <strong>NOT</strong> hold only the <strong>Round Dial + Right Footswitch</strong> (that enters Factory Reformat).</div>
       </div>
     </div>
 
