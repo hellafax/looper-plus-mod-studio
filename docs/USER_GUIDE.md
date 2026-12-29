@@ -10,14 +10,14 @@ Once installed, turning the **main round dial (360° knob)** while on the normal
 
 * **Unofficial Mod:** This is a free community project, **not** made or endorsed by Sheeran Loopers / inMusic Brands. It comes with **no warranty**—use at your own risk.
 * **Built-in Safety Net:** This tool **never** touches your pedal's built-in recovery system (`UPDATE MODE`). If you ever want to go back to 100% factory stock, you can undo it in about 30 seconds.
-* **Wall Power Only:** Plug your pedal into its **9V DC wall power supply** (do **not** use AA batteries while updating).
+* **Reliable Power:** Use a **9V DC wall power supply** or **fresh AA batteries** while updating so power doesn't drop mid-flash (entering `UPDATE MODE` itself works even without wall power connected).
 
 ---
 
 ## What You Need
 
 1. Your **Sheeran Looper+** pedal (already updated to official firmware **`v2.0.0.16`**).
-2. A **9V DC wall power supply** for the pedal.
+2. Reliable power for the pedal (**9V DC wall power supply** recommended, or fresh AA batteries).
 3. A **USB cable** plugged directly into your computer (avoid loose USB hubs).
 4. **Microsoft Edge** or **Google Chrome** on Windows, Mac, or Linux. *(Safari and Firefox do not support USB-MIDI.)*
 5. Your original stock **`UpdateImage.rbin`** file from the official Sheeran updater:
@@ -31,13 +31,13 @@ Once installed, turning the **main round dial (360° knob)** while on the normal
 
 ## Step 1: Put Your Pedal Into `UPDATE MODE`
 
-1. **Unplug the 9V power cable** from the back of the Sheeran Looper+.
-2. Plug the **USB cable** between the pedal and your computer.
+1. **Turn the pedal completely OFF** (using the power button or unplugging power).
+2. Connect the **USB cable** between the pedal and your computer *(9V wall power or fresh AA batteries recommended before flashing)*.
 3. Press and **hold all three** of these controls at the same time:
    * **Press down on the round 360° dial**
    * **Left Footswitch (FS 1)**
    * **Right Footswitch (FS 2)**
-4. While still holding all three, **plug in the 9V wall power cable**.
+4. While still holding all three, **turn the pedal ON** (via the power button or plugging in power).
 5. Once the pedal's screen says **`UPDATE MODE`**, let go!
 
 > **⚠️ Caution:** Make sure you hold **both** footswitches + the dial. Holding *only* the dial + the Right Footswitch opens the pedal's Factory Reformat screen—if you ever see that by mistake, just unplug power and try again.
