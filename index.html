@@ -284,7 +284,7 @@
     <strong>Safety Guarantees:</strong>
     (1) No proprietary firmware is included — your stock file stays 100% local in your browser.
     (2) Only the <strong>main looper software</strong> is updated — your pedal's built-in <strong>UPDATE MODE recovery system is never touched</strong>, so you can always go back to factory stock.
-    (3) Always use a <strong>9V DC wall power supply</strong> (never AA batteries) and a direct USB cable.
+    (3) Use a reliable power source (<strong>9V DC wall power</strong> or fresh AA batteries) and a direct USB cable while updating.
     <label>
       <input type="checkbox" id="chkAcceptRisk">
       I understand this is an unofficial mod without manufacturer permission, provided with no warranty, and I accept all risk before unlocking installation.
@@ -299,9 +299,9 @@
         <span id="wizPedalBadge" class="badge">Not Connected</span>
       </div>
       <ol class="hint" style="font-size:0.86rem; color:var(--text); margin:6px 0 8px 18px; padding:0; line-height:1.6;">
-        <li><strong>Unplug</strong> the pedal's 9V power cable so the pedal is completely off.</li>
-        <li><strong>Plug in</strong> a USB cable between the pedal and your computer.</li>
-        <li><strong>Press and hold all 3 controls below</strong> at the same time:</li>
+        <li><strong>Turn the pedal completely OFF</strong> (power button or unplug power).</li>
+        <li><strong>Connect USB</strong> between the pedal and your computer <em>(9V wall power or fresh AA batteries recommended before flashing)</em>.</li>
+        <li><strong>Press and hold all 3 controls below</strong> while turning the pedal <strong>ON</strong>:</li>
       </ol>
       <div class="key-flow" aria-label="Three button hold sequence">
         <span class="key-pill">Press Round Dial</span>
@@ -310,10 +310,10 @@
         <span class="key-plus">+</span>
         <span class="key-pill">Right Footswitch</span>
         <span class="key-plus">→</span>
-        <span class="key-pill pwr">Plug in 9V Wall Power</span>
+        <span class="key-pill pwr">Power ON</span>
       </div>
       <div class="hint" style="font-size:0.86rem; color:var(--text); margin:6px 0 4px 0;">
-        <strong>4.</strong> While still holding all 3, <strong>plug in 9V wall power</strong> — then <strong>let go</strong> as soon as the screen says <strong>UPDATE MODE</strong>.
+        <strong>4.</strong> <strong>Let go</strong> as soon as the screen says <strong>UPDATE MODE</strong>.
       </div>
       <div class="small" style="color:#fca5a5;">Caution: Hold all three—do not hold only the Dial + Right Footswitch (that opens Factory Reformat).</div>
       <div class="row" style="margin-top:12px;">
@@ -667,8 +667,8 @@
       <div class="recovery-box">
         <strong>Hardware Recovery Procedure (Always Available):</strong>
         <ul>
-          <li>Unplug 9V DC power.</li>
-          <li>Hold <strong>Encoder Push + Footswitch 1 (Left) + Footswitch 2 (Right)</strong> together while plugging in 9V DC power.</li>
+          <li>Turn the pedal completely OFF.</li>
+          <li>Hold <strong>Encoder Push + Footswitch 1 (Left) + Footswitch 2 (Right)</strong> together while powering the pedal ON.</li>
           <li>Release once the screen shows <strong>UPDATE MODE</strong> (the Secondary Bootloader is write-protected below <code>0x6002D000</code> and cannot be overwritten).</li>
           <li>Click <strong>Run Read-Only Dry-Run Probe</strong>, then click <strong>1-Click Restore Stock Region 1</strong> — or run the official <em>Sheeran Looper+ Firmware Updater</em> anytime.</li>
           <li><strong style="color:#fca5a5;">CAUTION:</strong> Do <strong>NOT</strong> hold <em>Encoder Push + FS 2</em> alone at power-up (that enters Factory Reformat).</li>
