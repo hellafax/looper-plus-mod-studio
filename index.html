@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<title>Sheeran Looper+ Mod Studio — Unofficial WebMIDI Patcher &amp; Flasher</title>
+<title>Sheeran Looper+ Mod Studio — Unofficial Firmware Patcher &amp; Flasher</title>
 <style>
   :root {
     --bg: #0d1017;
@@ -238,7 +238,7 @@
           <rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="14" r="2.2"/><circle cx="16" cy="14" r="2.2"/><line x1="7" y1="8" x2="17" y2="8"/>
         </svg>
         Sheeran Looper+ Mod Studio
-        <span class="badge">WebMIDI v2.0</span>
+        <span class="badge">v2.0</span>
       </h1>
       <div class="subtitle">Independent Loop Playback Volume — Zero-Install Browser Installer &amp; Stock Recovery</div>
     </div>
@@ -352,7 +352,7 @@
   <div id="advancedView" class="hidden">
   <!-- TOP ROW: MIDI CONNECTION + STOCK FIRMWARE LOADER -->
   <div class="grid">
-    <!-- 1. WEBMIDI & DRY-RUN PROBE -->
+    <!-- 1. USB-MIDI & DRY-RUN PROBE -->
     <div class="card">
       <h2>
         <span class="title-left">
@@ -1130,7 +1130,7 @@
   }
 
   // =========================================================================
-  // WEBMIDI + SYSEX PROTOCOL ENGINE (BOOTLOADER v1.1.0.23)
+  // SHEERAN LOOPER+ MOD STUDIO — SYSEX PROTOCOL ENGINE (BOOTLOADER v1.1.0.23)
   // =========================================================================
   function onMidiMessage(ev) {
     const d = ev.data;
@@ -1266,10 +1266,10 @@
     updateButtons();
   }
 
-  async function connectWebMidi() {
+  async function connectMidi() {
     if (!navigator.requestMIDIAccess) {
-      log('WebMIDI is not supported in this browser. Open in Microsoft Edge or Google Chrome via http://localhost or https://.', 'err');
-      setBadge($('midiStatusBadge'), 'WebMIDI Unsupported', 'err');
+      log('Sheeran Looper+ Mod Studio requires browser MIDI support. Open in Microsoft Edge or Google Chrome via http://localhost or https://.', 'err');
+      setBadge($('midiStatusBadge'), 'Browser MIDI Unsupported', 'err');
       return;
     }
     try {
@@ -1283,9 +1283,9 @@
         }
       };
       populateMidiPorts();
-      log('WebMIDI initialized with SysEx permission.', 'ok');
+      log('Sheeran Looper+ Mod Studio connected to browser MIDI with SysEx permission.', 'ok');
     } catch (e) {
-      log(`WebMIDI permission denied or failed: ${e.message}`, 'err');
+      log(`Sheeran Looper+ Mod Studio MIDI permission denied or failed: ${e.message}`, 'err');
       setBadge($('midiStatusBadge'), 'SysEx Denied', 'err');
     }
   }
@@ -1519,7 +1519,7 @@
   }
 
   $('chkAcceptRisk').addEventListener('change', updateButtons);
-  $('btnConnectMidi').addEventListener('click', connectWebMidi);
+  $('btnConnectMidi').addEventListener('click', connectMidi);
   $('btnDisconnectMidi').addEventListener('click', () => {
     probedDevice = null;
     setBadge($('pedalModeBadge'), 'Disconnected', '');
@@ -1644,7 +1644,7 @@
   $('wizBtnConnect').addEventListener('click', async () => {
     setBadge($('wizPedalBadge'), 'Connecting...', 'warn');
     $('wizPedalText').textContent = 'Connecting to USB-MIDI and checking pedal...';
-    await connectWebMidi();
+    await connectMidi();
     if (midiOut && midiIn) {
       await runDryRunProbe();
     } else {
