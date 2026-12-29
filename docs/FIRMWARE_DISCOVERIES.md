@@ -101,12 +101,12 @@ Top-level nodes: `FADE` (`CMenuNodeFade` @ `FUN_20214ce8` → `FADETIME`), `REVE
 
 | Region | Address Range | Size | Notes |
 | :--- | :--- | :--- | :--- |
-| **XIP Flash Cave 1** | `0x600B6C34–0x600B6FFF` | **972 B** | Zero-filled alignment padding inside `app.bin` (`+0x71C34`). **504 B used** by v1.6 mod (`468 B` still free!). |
+| **XIP Flash Cave 1** | `0x600B6C34–0x600B6FFF` | **972 B** | Zero-filled alignment padding inside `app.bin` (`+0x71C34`). **504 B used** by Sheeran Looper+ Mod Studio v2.0 (`468 B` still free!). |
 | **XIP Flash Cave 2** | `0x600B7130–0x600B77FF` | **1,744 B** | Zero-filled alignment padding inside `app.bin` (`+0x72130`). **100% free.** |
 | **NOR Flash Tail** | `0x600FDD30–0x600FFFFF` | **8,912 B** | Unused flash after `app.bin` before 1 MB NOR cap (requires growing Region 1 size). |
 | **ITCM Tail** | `0x00030024–0x0003FFFF` | ~64 KB | Free zero-wait-state RAM for hot DSP hooks. |
 | **DTCM Tail** | `0x20029964–0x2003FFFF` | ~90 KB | Free data RAM below stack (`0x20040000`). |
-| **OCRAM Tail** | `0x202517E0–0x2027FFFF` | ~190 KB | Free RAM (`0x202517E0..0x202517EF` used by v1.6 state). |
+| **OCRAM Tail** | `0x202517E0–0x2027FFFF` | ~190 KB | Free RAM (`0x202517E0..0x202517EF` used by Sheeran Looper+ Mod Studio v2.0 state). |
 
 ---
 
