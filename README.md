@@ -25,7 +25,7 @@ Adds **independent, click-free recorded loop playback volume**—leaving your li
 ## Features
 
 * **Click-Free Independent Loop Volume:** Uses the pedal's built-in post-looper `CFixedPointMixer<3>` smoother and 128-step audio-taper Q14 lookup table (`0x0002EAD2`)—zero zipper noise, zero effect on live dry guitar/mic passthrough, zero effect on recorded SD WAV files, and full compatibility with Fade, Mute, Solo, and Mono/Stereo/Split output modes.
-* **On-Pedal 360° Knob Control:** Repurposes the unused idle-screen 360° encoder rotation to adjust loop playback volume live, displaying a crisp `"LOOP VOL XX%"` status bar on the 1.8" LCD that auto-hides after 1–10 seconds (short-press `ENC PUSH` and long-press Menu remain 100% stock).
+* **On-Pedal Round Dial Control (Both Loops or Active Track):** Repurposes the unused idle-screen Round Dial rotation to adjust either **Both Loops together** (`"LOOP VOL XX%"`) or **Active Track only** (`"TRK A XX%"` / `"TRK B XX%"` to balance Track A vs. Track B directly on the pedal), with an auto-hiding 1–10 second LCD banner (short-press and long-press Menu remain 100% stock).
 * **External MIDI CC Control (USB-MIDI & DIN MIDI):**
   * `CC 7` (default): Master Loop Volume (Track A + Track B)
   * `CC 20` (default): Track A Playback Volume only

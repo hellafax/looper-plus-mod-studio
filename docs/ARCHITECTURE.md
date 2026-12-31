@@ -103,22 +103,22 @@ Following the model of community pedal mods such as `lolgab/mods-for-legacy-head
 
 ---
 
-## 6. Implemented Patch Layout (`0x600B6C34`, 504 / 972 Bytes)
+## 6. Implemented Patch Layout (`0x600B6C34`, 628 / 972 Bytes)
 
 * **`0x600B6C34` (16 B) — Browser-Editable `PATCH_CFG` Struct:**
   * `+0x00`: `magic` (`0x53`)
-  * `+0x01`: `flags` (`bit0`: midi_en, `bit1`: enc_en, `bit2`: osd_en, `bit3`: midi_omni, `bit4`: enc_invert)
+  * `+0x01`: `flags` (`bit0`: midi_en, `bit1`: enc_en, `bit2`: osd_en, `bit3`: midi_omni, `bit4`: enc_invert, `bit5`: enc_active_track [`0` = Both Loops, `1` = Active Track A/B])
   * `+0x02..0x04`: `cc_both` (`7`), `cc_loop_a` (`20`), `cc_loop_b` (`21`) (`255` = disabled)
   * `+0x05`: `enc_step` (`1..16`, default `4`)
   * `+0x06`: `init_vol` (`0..127`, default `127` = `100%`)
   * `+0x07`: `osd_secs` (`1..10`, default `2`)
-* **`0x600B6C44` (488 B) — Capstone-Verified Thumb-2 Handlers (8-byte AAPCS stack aligned):**
-  * `midi_cc_handler` (`0x600B6C45`)
-  * `enc_handler` (`0x600B6CB5`)
-  * `tick_handler` (`0x600B6D89`)
-* **RAM State (`0x202517E0`, 16 B in unused OCRAM tail):** `magic` (`0x534C5631`), `vol_step`, `osd_active`, `osd_start` (`*0x401EC024`).
+* **`0x600B6C44` (612 B) — Capstone-Verified Thumb-2 Handlers (8-byte AAPCS stack aligned):**
+  * `midi_cc_handler` (`0x600B6C45`) — syncs `vol_step_a` / `vol_step_b` on `CC 7`/`20`/`21`
+  * `enc_handler` (`0x600B6CD1`) — supports Both Loops (`"LOOP VOL XX%"`) and Active Track (`*(u8*)(*(u32*)0x200032E8 + 4)`, `"TRK A XX%"` / `"TRK B XX%"`)
+  * `tick_handler` (`0x600B6DFD`)
+* **RAM State (`0x202517E0`, 16 B in unused OCRAM tail):** `magic` (`0x534C5631`), `vol_step_a` (`+4`), `osd_active` (`+5`), `vol_step_b` (`+6`), `osd_start` (`+8`, `*0x401EC024`).
 * **Patch Sites in `app.bin`:**
-  * `0x71C34` (`0x600B6C34`): 16 B `PATCH_CFG` + 488 B code blob
+  * `0x71C34` (`0x600B6C34`): 16 B `PATCH_CFG` + 612 B code blob
   * `0xB19C8` (`0x2023F1C8`): 8 B trampoline → `midi_cc_handler`
   * `0xB6EA0` (`0x202446A0`, Stage 1B+): 4 B `vtable[8]` → `enc_handler`
   * `0xB6E94` (`0x20244694`, Stage 1B+): 4 B `vtable[5]` → `tick_handler`

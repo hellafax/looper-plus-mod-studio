@@ -241,6 +241,21 @@
     font-size: 0.82rem;
   }
   .path-box code { color: #93c5fd; word-break: break-all; flex: 1; }
+  .dial-mode-box {
+    margin: 12px 0 8px 0; padding: 12px 14px; border-radius: 9px;
+    background: var(--panel-2); border: 1px solid var(--border);
+  }
+  .dial-mode-label { font-size: 0.84rem; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+  .dial-mode-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+  .dial-mode-btn {
+    flex: 1; min-width: 210px; text-align: left; padding: 10px 12px; border-radius: 8px;
+    background: var(--panel); border: 1px solid var(--border); color: var(--text); cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .dial-mode-btn:hover { border-color: #4f8cff; }
+  .dial-mode-btn.active { border-color: var(--accent); background: #172544; }
+  .dial-mode-btn .t { display: block; font-size: 0.86rem; font-weight: 700; margin-bottom: 2px; }
+  .dial-mode-btn .d { display: block; font-size: 0.77rem; color: var(--muted); line-height: 1.35; }
   .hidden { display: none !important; }
 </style>
 </head>
@@ -377,8 +392,21 @@
         <span class="key-plus">→</span>
         <span class="key-pill pwr">Turn Round Dial on Play Screen</span>
       </div>
-      <div class="small" style="margin-bottom:4px;">
-        Everyday defaults: turning the <strong>Round Dial</strong> on the Play Screen adjusts recorded loop volume (with a 2-second <code>"LOOP VOL XX%"</code> bar) while live guitar/mic stays at 100%. MIDI <code>CC 7 / 20 / 21</code> also enabled.
+      <div class="dial-mode-box">
+        <div class="dial-mode-label">Choose what turning the Round Dial controls on the Play Screen:</div>
+        <div class="dial-mode-grid" id="wizDialModeGroup" role="radiogroup" aria-label="Round Dial volume mode">
+          <button type="button" class="dial-mode-btn active" data-enc-mode="both" aria-pressed="true">
+            <span class="t">Both Loops Together (Default)</span>
+            <span class="d">Adjusts Track A &amp; Track B at the same time (shows <code>LOOP VOL XX%</code>).</span>
+          </button>
+          <button type="button" class="dial-mode-btn" data-enc-mode="active" aria-pressed="false">
+            <span class="t">Active Track Only (Track A or B)</span>
+            <span class="d">Adjusts only the currently selected track to balance Track A vs. B (shows <code>TRK A XX%</code> / <code>TRK B XX%</code>).</span>
+          </button>
+        </div>
+      </div>
+      <div class="small" id="wizDialSummary" style="margin-bottom:4px;">
+        Everyday defaults: turning the <strong>Round Dial</strong> on the Play Screen adjusts both recorded loops together (with a 2-second <code>"LOOP VOL XX%"</code> bar) while live guitar/mic stays at 100%. MIDI <code>CC 7 / 20 / 21</code> also enabled.
       </div>
       <div class="row" style="margin-top:12px;">
         <button id="wizBtnInstall" class="success btn-lg" disabled>
@@ -594,15 +622,27 @@
 
         <label class="check-row">
           <input type="checkbox" id="cfgEncEn" checked>
-          <span><strong>Enable 360° Knob Loop Volume on Play Screen</strong></span>
+          <span><strong>Enable Round Dial Loop Volume on Play Screen</strong></span>
         </label>
+        <div class="field" style="margin:6px 0 8px 0;">
+          <label for="cfgEncMode">
+            Round Dial Control Mode
+            <span class="tip" tabindex="0">?
+              <span class="tip-box"><strong>Both Loops (Default):</strong> Turning the Round Dial adjusts Track A and Track B together (<code>LOOP VOL XX%</code>).<br><strong>Active Track Only:</strong> In Multi / Sync / Song modes, turning the Round Dial adjusts only whichever track (A or B) is currently selected (<code>TRK A XX%</code> / <code>TRK B XX%</code>), keeping the other track untouched. In Single mode, it adjusts Track A.</span>
+            </span>
+          </label>
+          <select id="cfgEncMode" aria-label="Round Dial Control Mode">
+            <option value="both">Both Loops Together (Track A + B)</option>
+            <option value="active">Active Track Only (Track A or B)</option>
+          </select>
+        </div>
         <label class="check-row">
           <input type="checkbox" id="cfgEncInv">
-          <span>Reverse Knob Direction (Turn left to make loops louder)</span>
+          <span>Reverse Round Dial Direction (Turn left to make loops louder)</span>
         </label>
         <label class="check-row">
           <input type="checkbox" id="cfgOsdEn" checked>
-          <span>Show <code>"LOOP VOL XX%"</code> pop-up bar on pedal LCD</span>
+          <span>Show <code>"LOOP VOL XX%"</code> / <code>"TRK A XX%"</code> pop-up bar on pedal LCD</span>
         </label>
 
         <div class="field" style="margin-top:10px;">
@@ -775,7 +815,7 @@
 
   // Offsets inside app.bin (Region 1 payload)
   const OFF_CAVE_CFG  = 0x71C34; // Flash 0x600B6C34 (16-byte PATCH_CFG)
-  const OFF_CAVE_CODE = 0x71C44; // Flash 0x600B6C44 (488-byte Thumb-2 blob + literals)
+  const OFF_CAVE_CODE = 0x71C44; // Flash 0x600B6C44 (612-byte Thumb-2 blob + literals)
   const OFF_MIDI_HOOK = 0xB19C8; // OCRAM 0x2023F1C8 (FUN_2023f1c8, 8 bytes)
   const OFF_TICK_VTBL = 0xB6E94; // OCRAM 0x20244694 (CPagePerformance::vtable[5], 4 bytes)
   const OFF_ENC_VTBL  = 0xB6EA0; // OCRAM 0x202446A0 (CPagePerformance::vtable[8], 4 bytes)
@@ -792,24 +832,27 @@
   // Patched entry points (Thumb bit set)
   const PATCH_MIDI_TRAMPOLINE = [0xDF, 0xF8, 0x00, 0xF0, 0x45, 0x6C, 0x0B, 0x60];
   const PATCH_TICK_CALL       = [0xFC, 0xF7, 0xE2, 0xFC]; // bl #0x202171A8
-  const PATCH_TICK_TRAMPOLINE = [0xDF, 0xF8, 0x00, 0xF0, 0x89, 0x6D, 0x0B, 0x60]; // -> 0x600B6D89
-  const PATCH_ENC_PTR         = 0x600B6CB5;
-  const PATCH_TICK_PTR        = 0x600B6D89;
+  const PATCH_TICK_TRAMPOLINE = [0xDF, 0xF8, 0x00, 0xF0, 0xFD, 0x6D, 0x0B, 0x60]; // -> 0x600B6DFD
+  const PATCH_ENC_PTR         = 0x600B6CD1;
+  const PATCH_TICK_PTR        = 0x600B6DFD;
 
-  // Capstone-verified 488-byte Thumb-2 machine code + literal pool @ 0x600B6C44
+  // Capstone-verified 612-byte Thumb-2 machine code + literal pool @ 0x600B6C44
   const PATCH_CODE_HEX =
-    "f0b46c4c657815f0010f2dd015f0080f0bd1694ef778002f26d137788f4223d17778002f01d097421ed1" +
-    "049d05f07f05624e6f00f65b624fa07883420bd13e807e806048604902688a4202d00160002242710571" +
-    "08e0e078834201d13e8003e02079834200d17e800020f0bc704700bff8b504464f4d6e7816f0020f60d0" +
-    "514f3868514a904206d03a60a87900f07f0038710020787116f0100f00d049426a795143387940180028" +
-    "00da00207f2800dd7f20387141494200895a414a1180518016f0040f3cd0642148433f307f21b0fbf1f0" +
-    "04f690563d4931603d497160202131726422b0fbf2f14a43801a002901d1202301e00b1c303373720a22" +
-    "b0fbf2f35a43801a002903d1002b01d1202201e01a1c3032b2723030f0722520307300207073c4f87c6d" +
-    "204601212a4b9847d4f8780d294b98470120787128490868b8600120f8bdf8b504461a4d1e4f38681e49" +
-    "88420cd03960a87900f07f0038710021797116494200895a154a11805180787900281ad019490868b968" +
-    "401a184a11680822b1fbf2f1ea79002a00d102225143884206d300207871204600210d4b984703e02046" +
-    "01210b4b984720460d4b9847f8bd00bf346c0b6010000020d2ea0200fe310020e017252031564c534c4f" +
-    "4f5020564f4c29742120d900222024c01e40c000002079722120";
+    "f0b4894c657815f0010f3cd015f0080f0bd1864ef778002f35d137788f4232d17778002f01d097422dd1" +
+    "049d05f07f057f4e6f00f65b7f4fa078834203d13e807e8003210ae0e078834202d13e80012104e02079" +
+    "834216d17e8002217648774a0368934207d00260a37903f07f03037183710023437111f0010f00d00571" +
+    "11f0020f00d085710020f0bc7047f8b50446654d6e7816f0020f00d18ae0664f3868664a904207d03a60" +
+    "a87900f07f003871b8710020787116f0100f00d049426a795143002516f0200f0ad05d480068002805d0" +
+    "0079002802d00225b87901e0012538794018002800da00207f2800dd7f204f494200895a4f4a012d06d0" +
+    "022d07d03871b8711180518004e03871118001e0b871518016f0040f00d14ae0642148433f307f21b0fb" +
+    "f1f004f69056c4f87c6d002d07d1434931604349716020213172093609e0414931604121012d00d04221" +
+    "31712021717106366422b0fbf2f14a43801a002901d1202301e00b1c303333700a22b0fbf2f35a43801a" +
+    "002903d1002b01d1202201e01a1c303272703030b0702520f07000203071204601212c4b9847d4f8780d" +
+    "2b4b9847012078712a490868b8600120f8bd00bff8b504461a4d1e4f38681e4988420dd03960a87900f0" +
+    "7f003871b8710021797115494200895a154a11805180787900281ad01b490868b968401a1a4a11680822" +
+    "b1fbf2f1ea79002a00d102225143884206d300207871204600210f4b984703e0204601210c4b98472046" +
+    "0f4b9847f8bd346c0b6010000020d2ea0200fe310020e017252031564c53e83200204c4f4f5020564f4c" +
+    "54524b2029742120d900222024c01e40c000002079722120";
 
   // =========================================================================
   // STATE
@@ -1044,17 +1087,19 @@
       return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : def;
     };
     const is1A = currentStage === 'stage1a';
-    const midiEn = $('cfgMidiEn').checked ? 1 : 0;
-    const encEn  = (!is1A && $('cfgEncEn').checked) ? 1 : 0;
-    const osdEn  = (!is1A && $('cfgOsdEn').checked) ? 1 : 0;
-    const omni   = $('cfgMidiOmni').checked ? 1 : 0;
-    const inv    = $('cfgEncInv').checked ? 1 : 0;
-    const flags  = (midiEn) | (encEn << 1) | (osdEn << 2) | (omni << 3) | (inv << 4);
+    const midiEn    = $('cfgMidiEn').checked ? 1 : 0;
+    const encEn     = (!is1A && $('cfgEncEn').checked) ? 1 : 0;
+    const osdEn     = (!is1A && $('cfgOsdEn').checked) ? 1 : 0;
+    const omni      = $('cfgMidiOmni').checked ? 1 : 0;
+    const inv       = $('cfgEncInv').checked ? 1 : 0;
+    const encActive = (!is1A && $('cfgEncMode').value === 'active') ? 1 : 0;
+    const flags     = (midiEn) | (encEn << 1) | (osdEn << 2) | (omni << 3) | (inv << 4) | (encActive << 5);
 
     const initPct = clamp($('cfgInitVolPct').value, 0, 100, 100);
     return {
       stage: currentStage,
       flags,
+      encActive: !!encActive,
       ccBoth: $('enCcBoth').checked ? clamp($('cfgCcBoth').value, 0, 119, 7) : 255,
       ccA:    $('enCcA').checked    ? clamp($('cfgCcA').value, 0, 119, 20)   : 255,
       ccB:    $('enCcB').checked    ? clamp($('cfgCcB').value, 0, 119, 21)   : 255,
@@ -1110,6 +1155,17 @@
     $('lblInitVolPct').textContent = `${cfg.initPct}%`;
     $('lblOsdSecs').textContent = `${cfg.osdSecs} sec`;
 
+    // Sync Simple Wizard Round Dial mode cards & summary copy
+    const encModeVal = $('cfgEncMode').value;
+    for (const btn of document.querySelectorAll('#wizDialModeGroup .dial-mode-btn')) {
+      const isAct = btn.dataset.encMode === encModeVal;
+      btn.classList.toggle('active', isAct);
+      btn.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+    }
+    $('wizDialSummary').innerHTML = encModeVal === 'active'
+      ? 'Active Track mode: turning the <strong>Round Dial</strong> on the Play Screen adjusts only the currently selected track (<code>"TRK A XX%"</code> / <code>"TRK B XX%"</code>) while the other track and your live guitar/mic stay untouched. MIDI <code>CC 7 / 20 / 21</code> also enabled.'
+      : 'Everyday defaults: turning the <strong>Round Dial</strong> on the Play Screen adjusts both recorded loops together (with a 2-second <code>"LOOP VOL XX%"</code> bar) while live guitar/mic stays at 100%. MIDI <code>CC 7 / 20 / 21</code> also enabled.';
+
     // Enable/disable individual CC number boxes based on toggles
     const midiOff = !$('cfgMidiEn').checked || currentStage === 'dryrun';
     ['enCcBoth', 'enCcA', 'enCcB', 'cfgMidiOmni'].forEach(id => { $(id).disabled = midiOff; });
@@ -1119,7 +1175,7 @@
 
     // Dim encoder fields in Stage 1A / Dry-Run
     const encDisabled = (currentStage === 'stage1a' || currentStage === 'dryrun');
-    ['cfgEncEn', 'cfgEncInv', 'cfgOsdEn', 'cfgEncStep', 'cfgOsdSecs', 'cfgInitVolPct'].forEach(id => {
+    ['cfgEncEn', 'cfgEncMode', 'cfgEncInv', 'cfgOsdEn', 'cfgEncStep', 'cfgOsdSecs', 'cfgInitVolPct'].forEach(id => {
       $(id).disabled = encDisabled;
     });
 
@@ -1128,18 +1184,19 @@
     $('lblCcA').textContent    = cfg.ccA <= 119    ? `CC ${cfg.ccA}`    : 'Disabled';
     $('lblCcB').textContent    = cfg.ccB <= 119    ? `CC ${cfg.ccB}`    : 'Disabled';
 
+    const caveBytes = 16 + (PATCH_CODE_HEX.length / 2);
     const stageNames = {
       dryrun: 'Stage 0 — Read-Only Dry-Run Probe (no patch flashed)',
       stage1a: 'Stage 1A — MIDI Volume PoC (minimal 8-byte MIDI hook only)',
-      stage1b: 'Stage 1B — 360° Knob + LCD Banner + MIDI CC Volume',
+      stage1b: 'Stage 1B — Round Dial + LCD Banner + MIDI CC Volume',
       release: 'Final Release Preset — Recommended Everyday Defaults',
     };
     $('sumStage').textContent = stageNames[currentStage];
     $('sumHooks').textContent = currentStage === 'dryrun'
       ? 'None (Read-only probe mode)'
       : cfg.hookVtable
-        ? '0x600B6C34 (492B cave), 0x2023F1C8 (MIDI CC), 0x202446A0 (Encoder), 0x20244694 (Tick)'
-        : '0x600B6C34 (492B cave), 0x2023F1C8 (MIDI CC only — UI untouched)';
+        ? `0x600B6C34 (${caveBytes}B cave), 0x2023F1C8 (MIDI CC), 0x202446A0 (Encoder), 0x20244694 (Tick)`
+        : `0x600B6C34 (${caveBytes}B cave), 0x2023F1C8 (MIDI CC only — UI untouched)`;
     $('sumCfgHex').textContent = hexBytes(cfgBytes);
 
     if (stockData && stockData.hooksOk) {
@@ -1647,6 +1704,7 @@
       $('enCcA').checked = true;    $('cfgCcA').value = 20;
       $('enCcB').checked = true;    $('cfgCcB').value = 21;
       $('cfgEncEn').checked = true;
+      $('cfgEncMode').value = 'both';
       $('cfgEncInv').checked = false;
       $('cfgOsdEn').checked = true;
       $('cfgEncStep').value = 4;
@@ -1656,8 +1714,15 @@
     refreshConfigSummary();
   });
 
+  $('wizDialModeGroup').addEventListener('click', ev => {
+    const btn = ev.target.closest('.dial-mode-btn');
+    if (!btn) return;
+    $('cfgEncMode').value = btn.dataset.encMode;
+    refreshConfigSummary();
+  });
+
   ['cfgMidiEn', 'cfgMidiOmni', 'enCcBoth', 'enCcA', 'enCcB', 'cfgCcBoth', 'cfgCcA', 'cfgCcB',
-   'cfgEncEn', 'cfgEncInv', 'cfgOsdEn', 'cfgEncStep', 'cfgOsdSecs', 'cfgInitVolPct'].forEach(id => {
+   'cfgEncEn', 'cfgEncMode', 'cfgEncInv', 'cfgOsdEn', 'cfgEncStep', 'cfgOsdSecs', 'cfgInitVolPct'].forEach(id => {
     $(id).addEventListener('input', refreshConfigSummary);
     $(id).addEventListener('change', refreshConfigSummary);
   });
@@ -1768,17 +1833,23 @@
     }
   });
   $('wizBtnInstall').addEventListener('click', async () => {
-    // Ensure recommended Final Release Preset is active before flashing
+    // Preserve the user's chosen Round Dial mode while ensuring Final Release defaults are active
+    const chosenEncMode = $('cfgEncMode').value;
     document.querySelector('.stage-btn[data-stage="release"]').click();
+    $('cfgEncMode').value = chosenEncMode;
+    refreshConfigSummary();
     const res = buildPatchedRegion1();
     if (!res) return;
-    if (!confirm('Install Loop Volume Mod onto your Sheeran Looper+ pedal?\n\nOnly the main looper software will be updated. Your pedal\'s built-in UPDATE MODE recovery system will NOT be touched, so you can always restore factory stock.\n\nEnsure 9V DC wall power is plugged in!')) return;
+    const modeLabel = chosenEncMode === 'active'
+      ? 'Active Track Only (Track A or B)'
+      : 'Both Loops Together (Track A + B)';
+    if (!confirm(`Install Loop Volume Mod (${modeLabel}) onto your Sheeran Looper+ pedal?\n\nOnly the main looper software will be updated. Your pedal's built-in UPDATE MODE recovery system will NOT be touched, so you can always restore factory stock.\n\nEnsure 9V DC wall power is plugged in!`)) return;
     await flashRegion1(res.payload, 'Loop Volume Mod');
   });
   $('wizBtnRestore').addEventListener('click', () => $('btnFlashStock').click());
 
   refreshConfigSummary();
-  log('Sheeran Looper+ Mod Studio v2.1 loaded (Simple Wizard + Advanced Studio).');
+  log('Sheeran Looper+ Mod Studio v2.2 loaded (Simple Wizard + Advanced Studio).');
 })();
 </script>
 </body>

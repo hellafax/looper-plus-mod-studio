@@ -85,6 +85,12 @@ Top-level nodes: `FADE` (`CMenuNodeFade` @ `FUN_20214ce8` → `FADETIME`), `REVE
 * `F0 00 00 17 70 F7` (`'p'`): Returns 68-byte device info (`'q'` = `0x71`) with `info[+0x0C] = 0x02000010` (non-zero in App Mode, `0` in Bootloader `UPDATE MODE`).
 * `F0 00 00 17 72 F7` (`'r'`) and `F0 00 00 17 73 ... F7` (`'s'`): Sets `*(uint8_t*)0x20000001 = 1` and reboots into Bootloader `UPDATE MODE`.
 
+### Active Track & Looper Mode Parameters (`0x200032D0` Global Param Manager)
+* **`DAT_200032e8` (`0x200032E8`, `CParameter*` pointer at `0x200032D0 + 0x18`):** Points to the active-track `CParameter` object (NOT a raw integer).
+  * Value at `(*(uint32_t*)0x200032E8) + 0x04` (type tag at `+0x08`: `0` = `u32`, `1` = `u8`, `2` = `float`): **`0` = Track A** (`0x20002BB0`), **`1` = Track B** (`0x20002ED0`). No other values are ever written.
+  * Mode behavior (`DAT_200032e4`): `SINGLE` (`0`) always forces active track to `0` (Track A) and blocks toggling in `FUN_2020d710`; `MULTI` (`1`), `SYNC` (`2`), and `SONG` (`3`) preserve active track across switches. `LoadSlot` (`FUN_20218d10`) and Clear All (`0x2020b422`) reset to `0`.
+  * Fixed-RAM mirror flags updated by `CPagePerformance` observer `0x20216eb8`: `0x20002C2D` (`u8`, Track A active) and `0x20002F4D` (`u8`, Track B active).
+
 ---
 
 ## 4. Settings Persistence (`/.settings.json`)
@@ -101,12 +107,12 @@ Top-level nodes: `FADE` (`CMenuNodeFade` @ `FUN_20214ce8` → `FADETIME`), `REVE
 
 | Region | Address Range | Size | Notes |
 | :--- | :--- | :--- | :--- |
-| **XIP Flash Cave 1** | `0x600B6C34–0x600B6FFF` | **972 B** | Zero-filled alignment padding inside `app.bin` (`+0x71C34`). **504 B used** by Sheeran Looper+ Mod Studio v2.0 (`468 B` still free!). |
+| **XIP Flash Cave 1** | `0x600B6C34–0x600B6FFF` | **972 B** | Zero-filled alignment padding inside `app.bin` (`+0x71C34`). **628 B used** by Sheeran Looper+ Mod Studio (`344 B` still free!). |
 | **XIP Flash Cave 2** | `0x600B7130–0x600B77FF` | **1,744 B** | Zero-filled alignment padding inside `app.bin` (`+0x72130`). **100% free.** |
 | **NOR Flash Tail** | `0x600FDD30–0x600FFFFF` | **8,912 B** | Unused flash after `app.bin` before 1 MB NOR cap (requires growing Region 1 size). |
 | **ITCM Tail** | `0x00030024–0x0003FFFF` | ~64 KB | Free zero-wait-state RAM for hot DSP hooks. |
 | **DTCM Tail** | `0x20029964–0x2003FFFF` | ~90 KB | Free data RAM below stack (`0x20040000`). |
-| **OCRAM Tail** | `0x202517E0–0x2027FFFF` | ~190 KB | Free RAM (`0x202517E0..0x202517EF` used by Sheeran Looper+ Mod Studio v2.0 state). |
+| **OCRAM Tail** | `0x202517E0–0x2027FFFF` | ~190 KB | Free RAM (`0x202517E0..0x202517EF` used by Sheeran Looper+ Mod Studio state). |
 
 ---
 
