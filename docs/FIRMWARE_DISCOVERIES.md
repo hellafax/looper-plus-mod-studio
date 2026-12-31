@@ -110,11 +110,6 @@ Top-level nodes: `FADE` (`CMenuNodeFade` @ `FUN_20214ce8` → `FADETIME`), `REVE
 
 ---
 
-## 6. Ideas for Future Community Mods (Stage 2+)
+## 6. Future Mod Ideas & Roadmap
 
-1. **Persistent Loop Volume:** Add a `"LOOPVOL"` parameter to `/.settings.json` (keeping total JSON ≤ 512 bytes).
-2. **MIDI-Triggered LCD Banner:** Show `"LOOP VOL XX%"` on the LCD when adjusted via external MIDI CC as well as via the 360° knob.
-3. **Recording Input Level Trim:** Scale `DAT_200028D8..28E4` before `CFixedPointStereoLooper::Process` inside `FUN_0001d3e0` to control recorded overdub/input level independently of live monitoring.
-4. **Menu Integration:** Add a `LOOP VOL` or `REC LEVEL` node to `CPageMenu` (`FUN_20223988`) modeled on `CMenuNodeFade` (`FUN_20214ce8`).
-5. **Custom Splash Screen / Icons:** Replace any of the ~30 uncompressed RGBA PNG assets embedded in `app.bin` (`0x24945–0x52F84`).
-6. **Unused MIDI Note Slots:** Map any of the 46 unused slots in `FUN_2023f318`'s Note On jump table (`0x2023F4A2`) to custom actions (e.g., Loop Volume presets, Mute Track A/B, etc.).
+Planned features and community mod ideas derived from these discoveries — including persistent `"LOOPVOL"` settings, MIDI-triggered LCD banners, `REC LEVEL` trim, `CPageMenu` integration, custom splash/icon swaps, and unused MIDI Note On slots — are tracked in a single place: **[`docs/ROADMAP.md`](ROADMAP.md)**.

@@ -40,7 +40,7 @@ This roadmap aligns real-world **Sheeran Looper+** owner feedback (Reddit `r/Loo
 | **7** | **Browser-Based Slot & Settings Manager** (inside `index.html`) | Replaces the clunky official File Converter; browse all 128 slots, convert/rename WAVs, and visually edit `/.settings.json` over USB Mass Storage (`2:LOOPER`). | Pure browser File System Access API + WebAudio WAV converter — **zero firmware changes, zero brick risk**. | **Medium / Zero Risk** |
 | **8** | **Persistent Loop Volume Across Power Cycles** | Remembers your last knob/MIDI volume automatically after power-off instead of resetting to Startup Volume. | Register `"LOOPVOL"` in `/.settings.json` (`FUN_20203418`), verifying total serialized JSON stays strictly ≤ 512 bytes (rollback-safe on stock). | **Medium / Low–Med** |
 | **9** | **Independent Recording Input Trim (`REC LEVEL`)** | Prevents hot guitars/boosts from burying earlier layers and enables softer overdubs independent of live monitoring. | Scale `DAT_200028D8..28E4` before `CFixedPointStereoLooper::Process` inside ITCM `FUN_0001d3e0`. | **Medium / Medium** |
-| **10** | **Native `LOOP VOL` Menu Entry (`CPageMenu`)** | Makes volume adjustment feel 100% factory-native alongside `FADE`, `REVERSE`, and `SPEED`. | Add a `CMenuNode` entry in `FUN_20223988` modeled on `CMenuNodeFade` (`FUN_20214ce8`). | **Medium / Medium** |
+| **10** | **Native `LOOP VOL` / `REC LEVEL` Menu Entry (`CPageMenu`)** | Makes volume/trim adjustment feel 100% factory-native alongside `FADE`, `REVERSE`, and `SPEED`. | Add a `CMenuNode` entry in `FUN_20223988` modeled on `CMenuNodeFade` (`FUN_20214ce8`). | **Medium / Medium** |
 
 ---
 
@@ -51,3 +51,12 @@ This roadmap aligns real-world **Sheeran Looper+** owner feedback (Reddit `r/Loo
 | **11** | **MIDI Clock Bar-Boundary Quantization Fix** | Addresses the #1 Reddit technical complaint (MIDI Clock syncing to beats instead of full 4/4 measures). | Reverse-engineer & patch `FUN_2023fb70` (`0xF8` Clock), `FUN_2023fbf0` (`0xFA` Start), and `FUN_2023fbb0` (`0xF2` SPP) + DAW/drum-machine soak testing. | **High / Med–High** |
 | **12** | **Simple Onboard Click / Metronome** | Frequently requested by solo performers migrating from Boss RC-500. | Inject a short click sample/impulse into the post-mixer path synced to internal timer / MIDI Clock. | **High / Medium** |
 | **13** | **Multi-Mode Track-B-First Workflow Fix** | Resolves reported tracking edge cases when starting a loop on Track B before Track A in Multi mode. | Deep state-machine analysis inside `CFixedPointStereoLooper` and `FUN_2023ec38`. | **High / Med–High** |
+
+---
+
+## Bonus / Optional Community Extras
+
+| Rank | Feature | Community Pain Solved | Verified Firmware Hook | Effort / Risk |
+| :---: | :--- | :--- | :--- | :--- |
+| **14** | **Custom MIDI Note Actions** (46 Unused Note Slots) | Lets Note-based MIDI controllers trigger custom actions beyond Solo Duck (#5)—e.g., Loop Volume presets (`25%/50%/75%/100%`) or Mute Track A/B. | Map any of the 46 unused slots in `FUN_2023f318`'s Note On jump table (`0x2023F4A2`). | **Low / Low** |
+| **15** | **Custom Splash Screen & UI Icons** | Fun personalization (band logo, custom boot screen, high-contrast icons) with no audio or control risk. | Replace any of the ~30 uncompressed RGBA PNG assets embedded in `app.bin` (`0x24945–0x52F84`). | **Low–Med / Low** |
