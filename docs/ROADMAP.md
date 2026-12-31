@@ -60,3 +60,13 @@ This roadmap aligns real-world **Sheeran Looper+** owner feedback (Reddit `r/Loo
 | :---: | :--- | :--- | :--- | :--- |
 | **14** | **Custom MIDI Note Actions** (46 Unused Note Slots) | Lets Note-based MIDI controllers trigger custom actions beyond Solo Duck (#5)—e.g., Loop Volume presets (`25%/50%/75%/100%`) or Mute Track A/B. | Map any of the 46 unused slots in `FUN_2023f318`'s Note On jump table (`0x2023F4A2`). | **Low / Low** |
 | **15** | **Custom Splash Screen & UI Icons** | Fun personalization (band logo, custom boot screen, high-contrast icons) with no audio or control risk. | Replace any of the ~30 uncompressed RGBA PNG assets embedded in `app.bin` (`0x24945–0x52F84`). | **Low–Med / Low** |
+
+---
+
+## Hardware Limitations (Not Solvable via Firmware)
+
+The following common community requests are fixed by the **Sheeran Looper+ (`HG09`)** hardware and **cannot** be resolved via firmware or software mods:
+
+* **Audio passthrough when powered off (true bypass):** Audio is routed digitally through the I2S codecs and DSP (`SAI1` / `SAI2` / `SAI3`) with no unpowered mechanical or latching-relay bypass path.
+* **Dedicated headphone / cue output (isolated metronome or click track):** The hardware only provides Main Out (L/R) and USB Audio — there is no separate third analog output bus for a performer-only click. *(Related to Item #12 above.)*
+* **Extra physical controls or larger display:** Fixed to the `HG09` hardware (Left/Right Footswitches, Round Dial, Main Level knob, external footswitch jack, and `160×128` LCD).
