@@ -60,8 +60,8 @@ Once installed, turning the **main round dial (360° knob)** while on the normal
    * **Active Track Only (Track A or B):** Adjusts only whichever track is currently selected (`"TRK A XX%"` / `"TRK B XX%"`) so you can balance Track A vs. Track B directly on the pedal.
 3. Click **Install Loop Volume Mod** (or **Flash Patched Region 1 via USB-MIDI** in Advanced Studio) and confirm **OK**.
 4. Wait ~15–20 seconds while the progress bar reaches **100%**.
-5. When it reaches **100%** and shows the green **Flash 100% Complete & Verified!** banner, the browser cleanly closes USB-MIDI. Simply **power-cycle your pedal (turn OFF, then back ON)** to boot into normal Play Mode!
-   * *(On macOS/Linux, auto-reboot is enabled by default; on Windows, manual power-cycle is the default to prevent Chrome/Edge's legacy USB-MIDI driver from freezing the tab.)*
+5. When it reaches **100%**, the page automatically switches to the green **Flash 100% Complete & Verified!** screen (cleanly unloading browser USB-MIDI so Chrome/Edge stays responsive). Simply **power-cycle your pedal (turn OFF, then back ON)** to boot into normal Play Mode!
+   * *(On macOS/Linux, auto-reboot is enabled by default; on Windows, manual power-cycle is the default so you never hit Windows' legacy USB-MIDI driver freeze.)*
 
 ---
 
@@ -125,5 +125,5 @@ To control the pedal over USB-MIDI or 1/8" TRS-MIDI (`Type A`), hold the **Round
 ## Quick Troubleshooting
 
 * **"Connect USB-MIDI" doesn't show my pedal:** Make sure you are using **Edge** or **Chrome** (not Safari/Firefox), and try unplugging/replugging the USB cable.
-* **Browser tab froze after flashing or rebooting (Windows 11):** Normal Windows USB-MIDI quirk—close the tab and open a fresh one. Your pedal is unaffected.
+* **Pedal stays in `UPDATE MODE` after hitting 100% (Windows):** This is expected! On Windows, Mod Studio automatically unloads USB-MIDI before rebooting so Chrome/Edge never freezes—just turn your pedal **OFF** and back **ON** to boot into normal Play Mode. *(If you manually enable "Auto-reboot pedal after flash" in Advanced Studio on Windows and your browser freezes, simply end the browser task or close the tab—your pedal update is unaffected.)*
 * **MIDI volume faders don't affect the pedal:** On the pedal's Menu, check **`MIDI → SOURCE = USB`** and **`EXT CTRL = ON`**, or re-flash with **"Listen to All MIDI Channels & Ports"** checked.
