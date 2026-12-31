@@ -86,6 +86,42 @@ You can return your pedal to completely unmodified factory firmware anytime:
 
 ---
 
+## External MIDI Control Reference (Mod CCs + Stock MIDI Commands)
+
+To control the pedal over USB-MIDI or 1/8" TRS-MIDI (`Type A`), hold the **Round Dial** to open **Menu → MIDI** and set **`SOURCE`** (`USB` or `1/8"`), **`CHANNEL`** (`OMNI` or `1–16`), and **`EXT CTRL = ON`**.
+
+### 1. MIDI CC Volume Commands *(Added by Sheeran Looper+ Mod Studio)*
+*(Stock firmware has **zero** MIDI CC support. You can customize or disable any of these CC numbers in **Advanced Studio** before flashing.)*
+
+| Default CC | Value Range | What It Controls |
+| :---: | :---: | :--- |
+| **`CC 7`** | `0–127` (`0%–100%`) | **Both Loops Volume** (Track A + Track B together; live guitar/mic stays at 100%) |
+| **`CC 20`** | `0–127` (`0%–100%`) | **Track A Volume Only** (independent playback volume) |
+| **`CC 21`** | `0–127` (`0%–100%`) | **Track B Volume Only** (independent playback volume) |
+
+### 2. Built-In Stock MIDI Note On Commands *(24 Actions)*
+
+| MIDI Note # | Action | MIDI Note # | Action |
+| :---: | :--- | :---: | :--- |
+| **`7`** | Stop Pedal | **`68`** | Solo Track B |
+| **`8`** | Stop B Pedal *(Sync / Song Mode)* | **`69`** | Solo Current Track |
+| **`11`** | Record + Play Pedal | **`70`** | Mute Track A |
+| **`12`** | Record + Play B Pedal *(Sync / Song Mode)* | **`71`** | Mute Track B |
+| **`17`** | 1/2 Speed | **`72`** | Mute Current Track |
+| **`29`** | Reverse | **`73`** | Mode: Single |
+| **`34`** | Fade In / Out | **`74`** | Mode: Multi |
+| **`45`** | Undo / Redo | **`75`** | Mode: Sync |
+| **`49`** | Clear | **`76`** | Mode: Song |
+| **`65`** | Load Next Loop Slot | **`77`** | Change Track Focus (A ↔ B) |
+| **`66`** | Load Previous Loop Slot | **`78`** | Select Track A |
+| **`67`** | Solo Track A | **`79`** | Select Track B |
+
+### 3. Built-In Stock Program Change & MIDI Clock
+* **Program Change (`PC 0–127`, Bank MSB `000` / LSB `000`):** Loads saved Loop Slot `0–127` (empty slots are ignored).
+* **MIDI Clock (`Menu → MIDI → CLOCK = ON`):** Syncs to incoming MIDI Clock (`0xF8`), Start (`0xFA`), Stop (`0xFC`), and Song Position Pointer (`0xF2`).
+
+---
+
 ## Quick Troubleshooting
 
 * **"Connect USB-MIDI" doesn't show my pedal:** Make sure you are using **Edge** or **Chrome** (not Safari/Firefox), and try unplugging/replugging the USB cable.

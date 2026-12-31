@@ -76,9 +76,9 @@ Top-level nodes: `FADE` (`CMenuNodeFade` @ `FUN_20214ce8` → `FADETIME`), `REVE
 
 ### Incoming MIDI Dispatcher (`FUN_2023db60` USB-MIDI + `0x0001E58C` DIN MIDI)
 * `0x80` Note Off → `FUN_2023f1d0`
-* `0x90` Note On → `FUN_2023f318` (filters on `DAT_20000013 == 0` [EXT CTRL], `DAT_20000010 == src` [SOURCE], `DAT_20000011 == 0 || DAT_20000011 == ch` [CHANNEL]; `tbh` jump table at `0x2023F4A2` covering notes `7..79` with **46 unused note slots**).
-* **`0xB0` Control Change (MIDI CC) → `FUN_2023f1c8` (`0x2023F1C8`):** **Completely unused 8-byte stub** (`movs r0, #0; bx lr` + 4B padding), called from *both* USB-MIDI and DIN MIDI with `(r0=port, r1=src_idx, r2=channel, r3=cc_num, [sp]=cc_val)`.
-* `0xC0` Program Change → `FUN_2023fb20` (slot load via `FUN_2021a3b0`).
+* `0x90` Note On → `FUN_2023f318` (filters on `DAT_20000013 == 0` [EXT CTRL], `DAT_20000010 == src` [SOURCE], `DAT_20000011 == 0 || DAT_20000011 == ch` [CHANNEL]; `tbh` jump table at `0x2023F4A2` covering notes `7..79` — **24 mapped notes** [`7` Stop, `8` Stop B, `11` Rec+Play, `12` Rec+Play B, `17` Speed, `29` Reverse, `34` Fade, `45` Undo/Redo, `49` Clear, `65` Next Slot, `66` Prev Slot, `67–69` Solo A/B/Cur, `70–72` Mute A/B/Cur, `73–76` Mode Single/Multi/Sync/Song, `77` Track Focus, `78–79` Select Track A/B], leaving **49 unused slots** in `7..79`).
+* **`0xB0` Control Change (MIDI CC) → `FUN_2023f1c8` (`0x2023F1C8`):** **Completely unused 8-byte stub on stock firmware** (`movs r0, #0; bx lr` + 4B padding; zero stock MIDI CCs exist). Hooked by **Sheeran Looper+ Mod Studio** for `CC 7` (Both Loops), `CC 20` (Track A), and `CC 21` (Track B) from *both* USB-MIDI and DIN MIDI with `(r0=port, r1=src_idx, r2=channel, r3=cc_num, [sp]=cc_val)`.
+* `0xC0` Program Change → `FUN_2023fb20` (loads saved Loop Slot `0..127` via `FUN_2021a3b0`).
 * `0xF2 / 0xF8 / 0xFA / 0xFC` → MIDI SPP / Clock / Start / Stop.
 
 ### App-Mode SysEx (`0x2023DC28` / `0x2023DD28`)
