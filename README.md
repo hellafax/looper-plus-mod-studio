@@ -12,7 +12,8 @@ Adds **independent, click-free recorded loop playback volume**—leaving your li
 ---
 
 > ### ⚠️ Disclaimer — Unofficial Community Project / No Warranty
-> This project is an independent hobbyist modification created **without permission, affiliation, or endorsement from Sheeran Loopers, inMusic Brands, or HeadRush**.
+> * This project is an independent hobbyist modification created **without permission, affiliation, or endorsement from Sheeran Loopers, inMusic Brands, or HeadRush**.
+> * All product names, trademarks, and registered trademarks are the property of their respective owners.
 >
 > * Provided **"AS IS" with NO WARRANTY of any kind** — use entirely at your own risk.
 > * **No proprietary firmware is included or redistributed** in this repository. You must supply your own stock `UpdateImage.rbin` (from the official `v2.0.0.16` updater), which is processed 100% locally in your browser.
