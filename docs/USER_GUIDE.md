@@ -55,9 +55,10 @@ Once installed, turning the **main round dial (360° knob)** while on the normal
 
 1. Under **2. Load Your Stock Firmware**, click the dashed box and select your **`UpdateImage.rbin`** file (see *"What You Need"* above for the exact folder).
    * Wait for the green **`Stock v2.0.0.16 Verified`** badge.
-2. Under **3. Choose Stage & Customize Controls**, click **Final Release Preset**.
-   * *(Optional)* Feel free to adjust **Knob Turn Speed**, **Startup Loop Volume (%)**, or **On-Screen Banner Auto-Hide**—the defaults work great for most players!
-3. Click **Flash Patched Region 1 via USB-MIDI** and confirm **OK**.
+2. Choose what turning the **Round Dial** controls on the Play Screen:
+   * **Both Loops Together (Default):** Adjusts Track A and Track B together (`"LOOP VOL XX%"`).
+   * **Active Track Only (Track A or B):** Adjusts only whichever track is currently selected (`"TRK A XX%"` / `"TRK B XX%"`) so you can balance Track A vs. Track B directly on the pedal.
+3. Click **Install Loop Volume Mod** (or **Flash Patched Region 1 via USB-MIDI** in Advanced Studio) and confirm **OK**.
 4. Wait ~15–20 seconds while the progress bar reaches **100%**.
 5. When it finishes, your pedal will **automatically restart** into normal Play Mode!
    * *(Windows 11 tip: Edge or Chrome may freeze the browser tab right after the pedal restarts—this is a harmless Windows USB quirk. Your pedal is finished and ready; just close the browser tab.)*
@@ -68,11 +69,11 @@ Once installed, turning the **main round dial (360° knob)** while on the normal
 
 1. Plug in your guitar or mic and headphones/amp.
 2. Record a quick loop as usual.
-3. While the loop is playing, **turn the round 360° dial** left or right:
-   * Your **recorded loop** smoothly gets quieter or louder.
+3. While the loop is playing, **turn the Round Dial** left or right:
+   * Your **recorded loop** smoothly gets quieter or louder (or just **Track A** / **Track B** if you chose Active Track mode!).
    * Your **live guitar/mic** stays at 100% volume!
-   * **`LOOP VOL XX%`** pops up on the screen and neatly disappears after 2 seconds.
-4. Everything else works just like factory stock (press the dial for your normal shortcut, or hold the dial to open the Menu).
+   * **`LOOP VOL XX%`** (or **`TRK A XX%`** / **`TRK B XX%`**) pops up on the screen and neatly disappears after 2 seconds.
+4. Everything else works just like factory stock (press the **Round Dial** for your normal shortcut, or hold it to open the Menu).
 
 ---
 

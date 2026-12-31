@@ -60,11 +60,18 @@ def test_thumb2_blob_and_html_sync() -> None:
         "PATCH_CODE_HEX in index.html is out of sync with tools/build_patch_blob.py!"
     )
 
-    # Check symbol Thumb pointers in index.html
+    # Check symbol Thumb pointers and trampoline target bytes in index.html
     enc_thumb = info["symbols"]["enc_handler"] | 1
     tick_thumb = info["symbols"]["tick_handler"] | 1
+    tick_le = ", ".join(f"0x{b:02X}" for b in tick_thumb.to_bytes(4, "little"))
+    expected_tramp = f"[0xDF, 0xF8, 0x00, 0xF0, {tick_le}]"
     assert f"0x{enc_thumb:08X}" in html, f"Missing enc_handler 0x{enc_thumb:08X} in index.html"
     assert f"0x{tick_thumb:08X}" in html, f"Missing tick_handler 0x{tick_thumb:08X} in index.html"
+    assert expected_tramp in html, f"PATCH_TICK_TRAMPOLINE mismatch (expected {expected_tramp}) in index.html"
+    assert 'id="cfgEncMode"' in html and 'id="wizDialModeGroup"' in html, (
+        "Missing Round Dial Active-Track Mode controls in index.html"
+    )
+    assert "webmidi" not in html.lower(), "Forbidden term 'WebMIDI' found in index.html"
     print(
         f"[PASS] Thumb-2 blob ({len(insns)} insns, {info['total_len']}/972 B) "
         f"verified with Capstone and synced with index.html"

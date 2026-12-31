@@ -7,7 +7,8 @@ Layout at 0x600B6C34 (app.bin offset 0x71C34, 972 bytes of zero padding):
   0x600B6C34 (16 bytes): PATCH_CFG struct (editable directly in Sheeran Looper+ Mod Studio)
     +0x00 u8  magic       = 0x53 ('S')
     +0x01 u8  flags       = bit0:midi_en, bit1:enc_en, bit2:osd_en,
-                            bit3:midi_omni, bit4:enc_invert
+                            bit3:midi_omni, bit4:enc_invert,
+                            bit5:enc_active_track (0=Both Loops, 1=Active Track A/B)
     +0x02 u8  cc_both     = 7    (0xFF = disabled)
     +0x03 u8  cc_loop_a   = 20   (0xFF = disabled)
     +0x04 u8  cc_loop_b   = 21   (0xFF = disabled)
@@ -20,8 +21,9 @@ Layout at 0x600B6C34 (app.bin offset 0x71C34, 972 bytes of zero padding):
 
 RAM State at 0x202517E0 (16 bytes in unused OCRAM tail):
     +0x00 u32 magic       = 0x534C5631 ('1VLS')
-    +0x04 u8  vol_step    = 0..127
+    +0x04 u8  vol_step_a  = 0..127 (Track A & Both Loops shared step)
     +0x05 u8  osd_active  = 0 or 1
+    +0x06 u8  vol_step_b  = 0..127 (Track B independent step)
     +0x08 u32 osd_start   = PIT/GPT tick snapshot (*0x401EC024)
 """
 
@@ -39,17 +41,18 @@ STATE_ADDR = 0x202517E0
 STATE_MAGIC = 0x534C5631
 
 # Verified firmware addresses (app.elf v2.0.0.16)
-ADDR_MIDI_SRC = 0x20000010      # u8 DAT_20000010
-ADDR_MIDI_CH = 0x20000011       # u8 DAT_20000011
-ADDR_MIDI_EXTCTRL = 0x20000013  # u8 DAT_20000013
-ADDR_SYSCLK = 0x200000C0        # u32 DAT_200000C0
-ADDR_MIXER_A = 0x200031FE       # u16 Loop A target Q14 gain
-ADDR_MIXER_B = 0x20003200       # u16 Loop B target Q14 gain
-ADDR_LUT = 0x0002EAD2           # u16[128] Q14 audio-taper LUT
-ADDR_TIMER = 0x401EC024         # u32 hardware timer counter
-ADDR_SHOW_BANNER = 0x20217429   # FUN_20217428(page, show) (Thumb)
-ADDR_INVALIDATE = 0x202200D9    # FUN_202200d8(widget) (Thumb)
-ADDR_ORIG_TICK = 0x20217279     # CPagePerformance::tick (Thumb)
+ADDR_MIDI_SRC = 0x20000010          # u8 DAT_20000010
+ADDR_MIDI_CH = 0x20000011           # u8 DAT_20000011
+ADDR_MIDI_EXTCTRL = 0x20000013      # u8 DAT_20000013
+ADDR_SYSCLK = 0x200000C0            # u32 DAT_200000C0
+ADDR_MIXER_A = 0x200031FE           # u16 Loop A target Q14 gain
+ADDR_MIXER_B = 0x20003200           # u16 Loop B target Q14 gain
+ADDR_ACTIVE_TRACK_PTR = 0x200032E8  # CParameter* DAT_200032e8; active track @ *(u8*)(ptr + 4) (0=A, 1=B)
+ADDR_LUT = 0x0002EAD2               # u16[128] Q14 audio-taper LUT
+ADDR_TIMER = 0x401EC024             # u32 hardware timer counter
+ADDR_SHOW_BANNER = 0x20217429       # FUN_20217428(page, show) (Thumb)
+ADDR_INVALIDATE = 0x202200D9        # FUN_202200d8(widget) (Thumb)
+ADDR_ORIG_TICK = 0x20217279         # CPagePerformance::tick (Thumb)
 
 
 class ThumbAsm:
@@ -297,31 +300,47 @@ def build_blob() -> dict:
     a.b_cond(COND_NE, "midi_chk_a")
     a.strh_imm(6, 7, 0)                # Loop A = gain
     a.strh_imm(6, 7, 2)                # Loop B = gain
-    # Sync shared state.vol_step with CC 7 (safe init if magic not yet set)
-    a.ldr_lit(0, STATE_ADDR)
-    a.ldr_lit(1, STATE_MAGIC)
-    a.ldr_imm(2, 0, 0)
-    a.cmp_reg(2, 1)
-    a.b_cond(COND_EQ, "midi_st_vol")
-    a.str_imm(1, 0, 0)                 # state.magic = STATE_MAGIC
-    a.movs_imm(2, 0)
-    a.strb_imm(2, 0, 5)                # state.osd_active = 0
-    a.label("midi_st_vol")
-    a.strb_imm(5, 0, 4)                # state.vol_step = val
-    a.b("midi_ret")
+    a.movs_imm(1, 3)                   # sync mask: both A (bit0) & B (bit1)
+    a.b("midi_sync_state")
 
     a.label("midi_chk_a")
     a.ldrb_imm(0, 4, 3)                # r0 = cfg.cc_loop_a
     a.cmp_reg(3, 0)
     a.b_cond(COND_NE, "midi_chk_b")
     a.strh_imm(6, 7, 0)                # Loop A = gain
-    a.b("midi_ret")
+    a.movs_imm(1, 1)                   # sync mask: A only
+    a.b("midi_sync_state")
 
     a.label("midi_chk_b")
     a.ldrb_imm(0, 4, 4)                # r0 = cfg.cc_loop_b
     a.cmp_reg(3, 0)
     a.b_cond(COND_NE, "midi_ret")
     a.strh_imm(6, 7, 2)                # Loop B = gain
+    a.movs_imm(1, 2)                   # sync mask: B only
+
+    # Sync OCRAM state vol_step_a / vol_step_b (lazy-init both to cfg.init_vol if unset)
+    a.label("midi_sync_state")
+    a.ldr_lit(0, STATE_ADDR)
+    a.ldr_lit(2, STATE_MAGIC)
+    a.ldr_imm(3, 0, 0)
+    a.cmp_reg(3, 2)
+    a.b_cond(COND_EQ, "midi_st_ready")
+    a.str_imm(2, 0, 0)                 # state.magic = STATE_MAGIC
+    a.ldrb_imm(3, 4, 6)                # cfg.init_vol
+    a.ands_imm_w(3, 3, 0x7F)
+    a.strb_imm(3, 0, 4)                # state.vol_step_a = init_vol
+    a.strb_imm(3, 0, 6)                # state.vol_step_b = init_vol
+    a.movs_imm(3, 0)
+    a.strb_imm(3, 0, 5)                # state.osd_active = 0
+
+    a.label("midi_st_ready")
+    a.tst_imm_w(1, 1)                  # update vol_step_a?
+    a.b_cond(COND_EQ, "midi_st_chk_b")
+    a.strb_imm(5, 0, 4)                # state.vol_step_a = val
+    a.label("midi_st_chk_b")
+    a.tst_imm_w(1, 2)                  # update vol_step_b?
+    a.b_cond(COND_EQ, "midi_ret")
+    a.strb_imm(5, 0, 6)                # state.vol_step_b = val
 
     a.label("midi_ret")
     a.movs_imm(0, 0)
@@ -338,8 +357,10 @@ def build_blob() -> dict:
     a.ldr_lit(5, BASE_ADDR)            # r5 = &PATCH_CFG
     a.ldrb_imm(6, 5, 1)                # r6 = cfg.flags
     a.tst_imm_w(6, 0x02)               # enc_en?
-    a.b_cond(COND_EQ, "enc_ret")
+    a.b_cond(COND_NE, "enc_enabled")
+    a.b("enc_ret")
 
+    a.label("enc_enabled")
     # Check/lazy-init RAM state
     a.ldr_lit(7, STATE_ADDR)           # r7 = &STATE
     a.ldr_imm(0, 7, 0)                 # state.magic
@@ -349,7 +370,8 @@ def build_blob() -> dict:
     a.str_imm(2, 7, 0)                 # state.magic = STATE_MAGIC
     a.ldrb_imm(0, 5, 6)                # cfg.init_vol
     a.ands_imm_w(0, 0, 0x7F)
-    a.strb_imm(0, 7, 4)                # state.vol_step
+    a.strb_imm(0, 7, 4)                # state.vol_step_a
+    a.strb_imm(0, 7, 6)                # state.vol_step_b
     a.movs_imm(0, 0)
     a.strb_imm(0, 7, 5)                # state.osd_active = 0
 
@@ -360,10 +382,33 @@ def build_blob() -> dict:
     a.rsbs_0(1, 1)                     # delta = -delta
     a.label("enc_no_inv")
 
-    # new_vol = clamp(state.vol_step + delta * cfg.enc_step, 0, 127)
+    # r1 = delta * cfg.enc_step (after this, r5 is free for target_mode: 0=Both, 1=A, 2=B)
     a.ldrb_imm(2, 5, 5)                # r2 = cfg.enc_step
     a.muls(1, 2)                       # r1 = delta * enc_step
-    a.ldrb_imm(0, 7, 4)                # r0 = state.vol_step
+
+    a.movs_imm(5, 0)                   # target_mode = 0 (Both Loops)
+    a.tst_imm_w(6, 0x20)               # cfg.flags & enc_active_track?
+    a.b_cond(COND_EQ, "enc_load_a")
+
+    # Active-Track Mode: dereference CParameter* DAT_200032e8 -> *(u8*)(ptr + 4) (0=A, 1=B)
+    a.ldr_lit(0, ADDR_ACTIVE_TRACK_PTR)
+    a.ldr_imm(0, 0, 0)                 # r0 = *(u32*)0x200032E8 (CParameter*)
+    a.cmp_imm(0, 0)                    # null guard -> Track A
+    a.b_cond(COND_EQ, "enc_sel_a")
+    a.ldrb_imm(0, 0, 4)                # r0 = *(u8*)(ptr + 4) (0=Track A, 1=Track B)
+    a.cmp_imm(0, 0)
+    a.b_cond(COND_EQ, "enc_sel_a")
+    a.movs_imm(5, 2)                   # target_mode = 2 (Track B)
+    a.ldrb_imm(0, 7, 6)                # r0 = state.vol_step_b
+    a.b("enc_apply_delta")
+
+    a.label("enc_sel_a")
+    a.movs_imm(5, 1)                   # target_mode = 1 (Track A)
+    a.label("enc_load_a")
+    a.ldrb_imm(0, 7, 4)                # r0 = state.vol_step_a
+
+    # new_vol = clamp(vol_step + delta * enc_step, 0, 127)
+    a.label("enc_apply_delta")
     a.adds_reg(0, 0, 1)                # r0 = new_vol (signed)
     a.cmp_imm(0, 0)
     a.b_cond(COND_GE, "enc_chk_max")
@@ -374,18 +419,37 @@ def build_blob() -> dict:
     a.movs_imm(0, 127)
 
     a.label("enc_store")
-    a.strb_imm(0, 7, 4)                # state.vol_step = new_vol (r0)
     a.ldr_lit(1, ADDR_LUT)
     a.lsls_imm(2, 0, 1)
     a.ldrh_reg(1, 1, 2)                # r1 = LUT[new_vol]
     a.ldr_lit(2, ADDR_MIXER_A)
+    a.cmp_imm(5, 1)
+    a.b_cond(COND_EQ, "enc_write_a")
+    a.cmp_imm(5, 2)
+    a.b_cond(COND_EQ, "enc_write_b")
+    # target_mode == 0: Both Loops
+    a.strb_imm(0, 7, 4)                # state.vol_step_a = new_vol
+    a.strb_imm(0, 7, 6)                # state.vol_step_b = new_vol
     a.strh_imm(1, 2, 0)                # Loop A = gain
     a.strh_imm(1, 2, 2)                # Loop B = gain
+    a.b("enc_chk_osd")
 
-    # Optional OSD banner ("LOOP VOL XXX%")
+    a.label("enc_write_a")
+    a.strb_imm(0, 7, 4)                # state.vol_step_a = new_vol
+    a.strh_imm(1, 2, 0)                # Loop A = gain
+    a.b("enc_chk_osd")
+
+    a.label("enc_write_b")
+    a.strb_imm(0, 7, 6)                # state.vol_step_b = new_vol
+    a.strh_imm(1, 2, 2)                # Loop B = gain
+
+    # Optional OSD banner ("LOOP VOL XXX%" / "TRK A XXX%" / "TRK B XXX%")
+    a.label("enc_chk_osd")
     a.tst_imm_w(6, 0x04)               # osd_en?
-    a.b_cond(COND_EQ, "enc_ret")
+    a.b_cond(COND_NE, "enc_do_osd")
+    a.b("enc_ret")
 
+    a.label("enc_do_osd")
     # pct = (new_vol * 100 + 63) / 127  -> r0 in 0..100
     a.movs_imm(1, 100)
     a.muls(0, 1)
@@ -393,16 +457,39 @@ def build_blob() -> dict:
     a.movs_imm(1, 127)
     a.udiv(0, 0, 1)                    # r0 = pct (0..100)
 
-    # Write "LOOP VOL " into page + 0xD90 (r6 = dst)
+    # r6 = page + 0xD90; store *(page + 0xD7C) = r6 before advancing r6 to digit slot
     a.addw_imm12(6, 4, 0xD90)
+    a.str_w_imm12(6, 4, 0xD7C)
+
+    a.cmp_imm(5, 0)
+    a.b_cond(COND_NE, "osd_pfx_trk")
+    # Prefix: "LOOP VOL " (9 bytes)
     a.ldr_lit(1, 0x504F4F4C)           # "LOOP"
     a.str_imm(1, 6, 0)
     a.ldr_lit(1, 0x4C4F5620)           # " VOL"
     a.str_imm(1, 6, 4)
     a.movs_imm(1, 0x20)                # ' '
     a.strb_imm(1, 6, 8)
+    a.adds_imm8(6, 9)                  # r6 -> digit slot
+    a.b("osd_fmt_digits")
 
-    # Hundreds digit (buf[9])
+    # Prefix: "TRK A " or "TRK B " (6 bytes)
+    a.label("osd_pfx_trk")
+    a.ldr_lit(1, 0x204B5254)           # "TRK "
+    a.str_imm(1, 6, 0)
+    a.movs_imm(1, 0x41)                # 'A'
+    a.cmp_imm(5, 1)
+    a.b_cond(COND_EQ, "osd_trk_ch")
+    a.movs_imm(1, 0x42)                # 'B'
+    a.label("osd_trk_ch")
+    a.strb_imm(1, 6, 4)
+    a.movs_imm(1, 0x20)                # ' '
+    a.strb_imm(1, 6, 5)
+    a.adds_imm8(6, 6)                  # r6 -> digit slot
+
+    # Format 3-char right-aligned percentage + "%\0" at [r6 + 0..4]
+    a.label("osd_fmt_digits")
+    # Hundreds digit (r6[0])
     a.movs_imm(2, 100)
     a.udiv(1, 0, 2)                    # r1 = pct / 100 (0 or 1)
     a.muls(2, 1)                       # r2 = hundreds * 100
@@ -415,9 +502,9 @@ def build_blob() -> dict:
     a.adds_imm3(3, 1, 0)
     a.adds_imm8(3, 0x30)               # '1'
     a.label("osd_h_st")
-    a.strb_imm(3, 6, 9)
+    a.strb_imm(3, 6, 0)
 
-    # Tens digit (buf[10])
+    # Tens digit (r6[1])
     a.movs_imm(2, 10)
     a.udiv(3, 0, 2)                    # r3 = rem / 10
     a.muls(2, 3)                       # r2 = tens * 10
@@ -432,18 +519,15 @@ def build_blob() -> dict:
     a.adds_imm3(2, 3, 0)
     a.adds_imm8(2, 0x30)
     a.label("osd_t_st")
-    a.strb_imm(2, 6, 10)
+    a.strb_imm(2, 6, 1)
 
-    # Ones digit (buf[11]), '%' (buf[12]), '\0' (buf[13])
+    # Ones digit (r6[2]), '%' (r6[3]), '\0' (r6[4])
     a.adds_imm8(0, 0x30)
-    a.strb_imm(0, 6, 11)
+    a.strb_imm(0, 6, 2)
     a.movs_imm(0, 0x25)                # '%'
-    a.strb_imm(0, 6, 12)
+    a.strb_imm(0, 6, 3)
     a.movs_imm(0, 0)
-    a.strb_imm(0, 6, 13)
-
-    # *(page + 0xD7C) = page + 0xD90
-    a.str_w_imm12(6, 4, 0xD7C)
+    a.strb_imm(0, 6, 4)
 
     # Show banner: FUN_20217428(page, 1)
     a.mov_reg(0, 4)
@@ -485,7 +569,8 @@ def build_blob() -> dict:
     a.str_imm(1, 7, 0)                 # state.magic = STATE_MAGIC
     a.ldrb_imm(0, 5, 6)                # cfg.init_vol
     a.ands_imm_w(0, 0, 0x7F)
-    a.strb_imm(0, 7, 4)                # state.vol_step = init_vol
+    a.strb_imm(0, 7, 4)                # state.vol_step_a = init_vol
+    a.strb_imm(0, 7, 6)                # state.vol_step_b = init_vol
     a.movs_imm(1, 0)
     a.strb_imm(1, 7, 5)                # state.osd_active = 0
     a.ldr_lit(1, ADDR_LUT)
