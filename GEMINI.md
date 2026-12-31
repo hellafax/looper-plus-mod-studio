@@ -18,4 +18,5 @@ description: Project invariants, UX terminology, and verification gates for Shee
 - Keep Simple Wizard Mode free of internal firmware jargon (`Region 1`, `Region 0`, `Secondary Bootloader`, `RELEASE`); keep technical hex/CRC details inside Advanced Studio's collapsible drawer.
 
 ## 3. Mandatory Verification Gate
+- Whenever `index.html` is modified, increment the visible version badge (`#appVersionBadge`, e.g. `v2.1.1` → `v2.1.2`) so users can immediately confirm when GitHub Pages has deployed the update.
 - After any change to `index.html` or `tools/build_patch_blob.py`, run `python3 tests/verify_repo.py` and confirm all checks pass (Capstone zero-gap disassembly, byte-for-byte `PATCH_CODE_HEX` sync, JS syntax, 7-bit SysEx round-trip, and zero proprietary binaries) before committing or publishing.
