@@ -15,7 +15,7 @@ Add **independent recorded loop playback volume** separate from live dry guitar/
 2. Externally via **USB-MIDI / DIN MIDI CC** (`CC 7` for Both Loops, `CC 20` for Track A, `CC 21` for Track B).
 
 ### Non-Redistribution Approach
-Following the model of community pedal mods such as `lolgab/mods-for-legacy-headrush`, **no proprietary Sheeran Loopers / inMusic Brands firmware binaries are bundled or redistributed**. Instead, the browser-based **Sheeran Looper+ Mod Studio** ([`index.html`](../index.html)) runs 100% locally in Edge/Chrome: the user loads their own stock `UpdateImage.rbin` (already installed by the official updater on Windows at `C:\Program Files (x86)\Sheeran\Looper + Firmware Updater\UpdateImage.rbin`, or on macOS inside `Sheeran Looper+ Firmware Updater.app/Contents/Resources/UpdateImage.rbin`), customizes settings in the browser, and flashes **Region 1 (Application) only** directly over USB-MIDI.
+Following the model of community pedal mods such as `lolgab/mods-for-legacy-headrush`, **no proprietary Sheeran Loopers / inMusic Brands firmware binaries are bundled or redistributed**. Instead, the browser-based **[Sheeran Looper+ Mod Studio](https://hellafax.github.io/looper-plus-mod-studio/)** ([`index.html`](../index.html)) runs 100% locally in Edge/Chrome: the user loads their own stock `UpdateImage.rbin` (already installed by the official updater on Windows at `C:\Program Files (x86)\Sheeran\Looper + Firmware Updater\UpdateImage.rbin`, or on macOS inside `Sheeran Looper+ Firmware Updater.app/Contents/Resources/UpdateImage.rbin`), customizes settings in the browser, and flashes **Region 1 (Application) only** directly over USB-MIDI.
 
 ---
 
@@ -146,4 +146,4 @@ Following the model of community pedal mods such as `lolgab/mods-for-legacy-head
   1. Persist `"LOOPVOL"` in `/.settings.json` (verifying total JSON stays ≤ 512 bytes).
   2. Trigger `"LOOP VOL XX%"` LCD feedback on external MIDI CC changes as well as encoder turns.
   3. Optional `LOOP VOL` and `REC LEVEL` entries in `CPageMenu`.
-  4. Publish as an open-source GitHub repo with GitHub Pages hosting `looper_studio.html`.
+  4. ~~Publish as an open-source GitHub repo with GitHub Pages hosting `looper_studio.html`.~~ *(✅ Complete — live at [https://hellafax.github.io/looper-plus-mod-studio/](https://hellafax.github.io/looper-plus-mod-studio/))*

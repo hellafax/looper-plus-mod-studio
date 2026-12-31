@@ -43,7 +43,7 @@ Once installed, turning the **main round dial (360° knob)** while on the normal
 
 ## Step 2: Open the Mod Studio & Connect
 
-1. Open **Sheeran Looper+ Mod Studio** (`index.html` or the hosted web page) in **Edge** or **Chrome**.
+1. Open **[Sheeran Looper+ Mod Studio](https://hellafax.github.io/looper-plus-mod-studio/)** in **Edge** or **Chrome** *(no downloads or installs needed—everything runs locally in your browser)*.
 2. Read the yellow notice at the top and check **"I understand..."**.
 3. Under **1. Connect Pedal**, click **Connect USB-MIDI** and click **Allow** if your browser asks for MIDI device permission.
 4. Click **Run Read-Only Dry-Run Probe**.
