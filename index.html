@@ -268,7 +268,7 @@
           <rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="14" r="2.2"/><circle cx="16" cy="14" r="2.2"/><line x1="7" y1="8" x2="17" y2="8"/>
         </svg>
         Sheeran Looper+ Mod Studio
-        <span class="badge" id="appVersionBadge">v2.1.1</span>
+        <span class="badge" id="appVersionBadge">v2.1.2</span>
       </h1>
       <div class="subtitle">Independent Loop Playback Volume — Zero-Install Browser Installer &amp; Stock Recovery</div>
     </div>
@@ -285,6 +285,36 @@
   <div id="browserWarnBanner" class="browser-warn">
     <strong>Browser Not Supported for USB Pedal Connection:</strong>
     Please open this page in <strong>Microsoft Edge</strong> or <strong>Google Chrome</strong> (Safari and Firefox do not support USB-MIDI connections).
+  </div>
+
+  <!-- ZERO-MIDI COMPLETION VIEW (SHOWN AFTER ?done=1 CLEAN UNLOAD) -->
+  <div id="doneView" class="card hidden" style="border-color:#22c55e; background:#052e16; color:#dcfce7; padding:24px;">
+    <h2 style="color:#86efac; font-size:1.25rem; margin-bottom:10px;">
+      <span class="title-left">🎉 Flash 100% Complete &amp; Verified!</span>
+      <span class="badge ok">USB-MIDI Unloaded</span>
+    </h2>
+    <p style="margin:0 0 12px 0; line-height:1.6; font-size:0.96rem;">
+      <strong id="doneLabel">Firmware</strong> was written and CRC-verified (<code id="doneCrc" style="color:#86efac;">—</code>).
+      Browser USB-MIDI has been cleanly unloaded so Chrome/Edge will stay completely responsive when you restart your pedal.
+    </p>
+    <div style="background:rgba(0,0,0,0.28); border:1px solid #166534; border-radius:10px; padding:14px 16px; margin-bottom:16px;">
+      <strong style="color:#bbf7d0;">Next Step — Restart Your Pedal:</strong>
+      <ol style="margin:8px 0 10px 20px; padding:0; line-height:1.65; font-size:0.93rem;">
+        <li>Turn your pedal <strong>OFF</strong> (press Power OFF or unplug 9V power).</li>
+        <li>Turn your pedal back <strong>ON</strong> normally to boot into Play Mode.</li>
+        <li>Record a loop and turn the <strong>Round Dial</strong> on the Play Screen to adjust loop playback volume!</li>
+      </ol>
+      <div class="key-flow" aria-label="Post-flash restart sequence">
+        <span class="key-pill">Flash Verified (100%)</span>
+        <span class="key-plus">→</span>
+        <span class="key-pill">Power Pedal OFF</span>
+        <span class="key-plus">→</span>
+        <span class="key-pill pwr">Power Pedal ON (Play Mode)</span>
+      </div>
+    </div>
+    <div class="row">
+      <button id="btnReturnStudio" class="primary btn-lg" type="button">Return to Mod Studio</button>
+    </div>
   </div>
 
   <!-- LEGAL / SAFETY DISCLAIMER -->
@@ -1628,15 +1658,16 @@
         midiOut.send(buildRbinSysex(probedDevice.peripheralId, probedDevice.serialNum, new Uint8Array([0xC1])));
         await releaseMidiPorts('Rebooted — Reload tab if needed', true);
       } else {
-        // Close WinMM MIDI ports cleanly WHILE the pedal is still connected & idle in UPDATE MODE.
-        // Skipping 0xC1 avoids the Windows 11 Chromium winmm.dll deadlock on sudden USB disconnect.
-        await releaseMidiPorts('Flash Complete — Safe to Power-Cycle Pedal', false);
-        $('flashStatusText').textContent = `SUCCESS! ${label} verified (${hex32(verifiedCrc)}). USB-MIDI closed cleanly — turn your pedal OFF and back ON to boot into Play Mode.`;
-        $('wizStatusText').textContent = `Verified 100%! USB-MIDI closed cleanly — now power-cycle your pedal (OFF → ON).`;
-        $('wizDoneBox').innerHTML = `<strong>🎉 Flash 100% Complete &amp; Verified!</strong><br>USB-MIDI has been safely closed so your browser stays responsive.<br><strong>Next step:</strong> Turn your pedal <strong>OFF</strong> and back <strong>ON</strong> (power-cycle) to boot into Play Mode, then record a loop and turn the <strong>Round Dial</strong> to adjust loop playback volume!`;
-        $('wizDoneBox').style.display = 'block';
-        setBadge($('pedalModeBadge'), 'Flash Verified — Power-Cycle Pedal', 'ok');
-        log(`=== FLASH COMPLETE: ${label} — USB-MIDI closed cleanly. Power-cycle your pedal (OFF → ON) to boot into Play Mode! ===`, 'ok');
+        // Close WinMM MIDI ports cleanly WHILE the pedal is still connected & idle in UPDATE MODE,
+        // then replace this document with a zero-MIDI ?done=1 view so Chromium tears down MidiManagerWin
+        // completely before the user powers off the pedal (prevents Windows 11 winmm.dll browser freeze).
+        await releaseMidiPorts('Flash Complete — Unloading USB-MIDI...', false);
+        const doneUrl = new URL(window.location.href);
+        doneUrl.searchParams.set('done', '1');
+        doneUrl.searchParams.set('label', label);
+        doneUrl.searchParams.set('crc', hex32(verifiedCrc));
+        window.location.replace(doneUrl.toString());
+        return;
       }
     } catch (e) {
       log(`FLASH ERROR: ${e.message}. Pedal stays safely in UPDATE MODE — you can retry or Restore Stock.`, 'err');
@@ -1873,8 +1904,29 @@
   });
   $('wizBtnRestore').addEventListener('click', () => $('btnFlashStock').click());
 
+  // Zero-MIDI completion view (?done=1) — never touches navigator.requestMIDIAccess()
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get('done') === '1') {
+    $('doneLabel').textContent = urlParams.get('label') || 'Firmware';
+    $('doneCrc').textContent = urlParams.get('crc') || 'Verified';
+    $('doneView').classList.remove('hidden');
+    $('wizardView').classList.add('hidden');
+    $('advancedView').classList.add('hidden');
+    const disc = document.querySelector('.disclaimer');
+    if (disc) disc.classList.add('hidden');
+    const ms = document.querySelector('.mode-switch');
+    if (ms) ms.classList.add('hidden');
+    $('btnReturnStudio').addEventListener('click', () => {
+      const cleanUrl = new URL(window.location.href);
+      cleanUrl.searchParams.delete('done');
+      cleanUrl.searchParams.delete('label');
+      cleanUrl.searchParams.delete('crc');
+      window.location.replace(cleanUrl.toString());
+    });
+  }
+
   refreshConfigSummary();
-  log('Sheeran Looper+ Mod Studio v2.2 loaded (Simple Wizard + Advanced Studio).');
+  log('Sheeran Looper+ Mod Studio v2.1.2 loaded (Simple Wizard + Advanced Studio).');
 })();
 </script>
 </body>
