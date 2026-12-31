@@ -268,7 +268,8 @@
           <rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="14" r="2.2"/><circle cx="16" cy="14" r="2.2"/><line x1="7" y1="8" x2="17" y2="8"/>
         </svg>
         Sheeran Looper+ Mod Studio
-        <span class="badge" id="appVersionBadge">v2.1.2</span>
+        <span class="badge" id="appVersionBadge">v2.1.3</span>
+        <span class="badge ok hidden" id="patchCountBadge" title="Anonymous count of verified mod installations (no personal or device data is collected)">🎸 <span id="patchCountVal">0</span> patched</span>
       </h1>
       <div class="subtitle">Independent Loop Playback Volume — Zero-Install Browser Installer &amp; Stock Recovery</div>
     </div>
@@ -1553,7 +1554,38 @@
     updateButtons();
   }
 
-  async function flashRegion1(payloadBytes, label) {
+  // Anonymous flash counter (Abacus counter API — stores a single integer, zero PII/device data)
+  const PATCH_COUNTER_NS  = 'sheeran-looper-plus-mod-studio';
+  const PATCH_COUNTER_KEY = 'flashes';
+
+  function renderPatchCount(val) {
+    if (typeof val !== 'number' || !Number.isFinite(val) || val < 0) return;
+    $('patchCountVal').textContent = val.toLocaleString();
+    $('patchCountBadge').classList.remove('hidden');
+  }
+
+  async function loadPatchCount() {
+    try {
+      const resp = await fetch(`https://abacus.jasoncameron.dev/get/${PATCH_COUNTER_NS}/${PATCH_COUNTER_KEY}`, { cache: 'no-store' });
+      if (resp.status === 404) { renderPatchCount(0); return; }
+      if (!resp.ok) return;
+      const data = await resp.json();
+      if (typeof data.value === 'number') renderPatchCount(data.value);
+    } catch (_) {}
+  }
+
+  async function incrementPatchCount() {
+    try {
+      const req = fetch(`https://abacus.jasoncameron.dev/hit/${PATCH_COUNTER_NS}/${PATCH_COUNTER_KEY}`, {
+        cache: 'no-store',
+        keepalive: true
+      }).then(r => r.ok ? r.json() : null).catch(() => null);
+      const data = await Promise.race([req, new Promise(r => setTimeout(() => r(null), 1200))]);
+      if (data && typeof data.value === 'number') renderPatchCount(data.value);
+    } catch (_) {}
+  }
+
+  async function flashRegion1(payloadBytes, label, isPatched = false) {
     if (!probedDevice || !probedDevice.inBootloader) {
       log('Cannot flash: probe pedal in UPDATE MODE first.', 'err'); return;
     }
@@ -1644,6 +1676,7 @@
       $('flashProgress').style.width = '100%';
       $('wizProgress').style.width = '100%';
       probedDevice.inBootloader = false;
+      if (isPatched) await incrementPatchCount();
 
       const autoReboot = $('chkAutoReboot').checked;
       if (autoReboot) {
@@ -1812,13 +1845,13 @@
     const res = buildPatchedRegion1();
     if (!res) return;
     if (!confirm(`Install ${currentStage.toUpperCase()} onto your Sheeran Looper+ pedal?\n\nOnly the main looper firmware will be updated. The pedal's built-in recovery bootloader will NOT be touched, so you can always restore stock firmware.\n\nEnsure 9V DC wall power is plugged in!`)) return;
-    await flashRegion1(res.payload, `Patched ${currentStage.toUpperCase()}`);
+    await flashRegion1(res.payload, `Patched ${currentStage.toUpperCase()}`, true);
   });
 
   $('btnFlashStock').addEventListener('click', async () => {
     if (!stockData) return;
     if (!confirm(`Restore 100% STOCK main looper firmware (v${stockData.reg1.versionStr}, CRC ${hex32(stockData.reg1.calcCrc)})?\n\nThe recovery bootloader will NOT be touched.\nEnsure 9V DC wall power is plugged in!`)) return;
-    await flashRegion1(stockData.reg1.payload, `STOCK v${stockData.reg1.versionStr}`);
+    await flashRegion1(stockData.reg1.payload, `STOCK v${stockData.reg1.versionStr}`, false);
   });
 
   $('btnCancelFlash').addEventListener('click', () => { abortRequested = true; });
@@ -1900,7 +1933,7 @@
       ? 'Active Track Only (Track A or B)'
       : 'Both Loops Together (Track A + B)';
     if (!confirm(`Install Loop Volume Mod (${modeLabel}) onto your Sheeran Looper+ pedal?\n\nOnly the main looper software will be updated. Your pedal's built-in UPDATE MODE recovery system will NOT be touched, so you can always restore factory stock.\n\nEnsure 9V DC wall power is plugged in!`)) return;
-    await flashRegion1(res.payload, 'Loop Volume Mod');
+    await flashRegion1(res.payload, 'Loop Volume Mod', true);
   });
   $('wizBtnRestore').addEventListener('click', () => $('btnFlashStock').click());
 
@@ -1925,8 +1958,9 @@
     });
   }
 
+  loadPatchCount();
   refreshConfigSummary();
-  log('Sheeran Looper+ Mod Studio v2.1.2 loaded (Simple Wizard + Advanced Studio).');
+  log('Sheeran Looper+ Mod Studio v2.1.3 loaded (Simple Wizard + Advanced Studio).');
 })();
 </script>
 </body>
