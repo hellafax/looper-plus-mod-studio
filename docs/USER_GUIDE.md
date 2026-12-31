@@ -60,8 +60,8 @@ Once installed, turning the **main round dial (360° knob)** while on the normal
    * **Active Track Only (Track A or B):** Adjusts only whichever track is currently selected (`"TRK A XX%"` / `"TRK B XX%"`) so you can balance Track A vs. Track B directly on the pedal.
 3. Click **Install Loop Volume Mod** (or **Flash Patched Region 1 via USB-MIDI** in Advanced Studio) and confirm **OK**.
 4. Wait ~15–20 seconds while the progress bar reaches **100%**.
-5. When it finishes, your pedal will **automatically restart** into normal Play Mode!
-   * *(Windows 11 tip: Edge or Chrome may freeze the browser tab right after the pedal restarts—this is a harmless Windows USB quirk. Your pedal is finished and ready; just close the browser tab.)*
+5. When it reaches **100%** and shows the green **Flash 100% Complete & Verified!** banner, the browser cleanly closes USB-MIDI. Simply **power-cycle your pedal (turn OFF, then back ON)** to boot into normal Play Mode!
+   * *(On macOS/Linux, auto-reboot is enabled by default; on Windows, manual power-cycle is the default to prevent Chrome/Edge's legacy USB-MIDI driver from freezing the tab.)*
 
 ---
 

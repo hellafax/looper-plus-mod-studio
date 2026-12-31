@@ -383,14 +383,14 @@
       <ol class="hint" style="font-size:0.86rem; color:var(--text); margin:6px 0 8px 18px; padding:0; line-height:1.6;">
         <li>Confirm Steps <strong>1</strong> and <strong>2</strong> show green <strong>✓</strong> checkmarks and the yellow acknowledgment box at the top is checked.</li>
         <li>Click <strong>Install Loop Volume Mod</strong> (or <strong>Restore 100% Factory Original</strong> to undo anytime) and confirm <strong>OK</strong>.</li>
-        <li>Keep USB and power connected until progress reaches <strong>100%</strong> and your pedal restarts into Play Mode.</li>
+        <li>Keep USB and power connected until progress reaches <strong>100%</strong>, then follow the green banner to power-cycle your pedal into Play Mode.</li>
       </ol>
       <div class="key-flow" aria-label="Installation sequence">
         <span class="key-pill">Install Loop Volume Mod</span>
         <span class="key-plus">→</span>
         <span class="key-pill">Wait ~15–20 sec (100%)</span>
         <span class="key-plus">→</span>
-        <span class="key-pill pwr">Turn Round Dial on Play Screen</span>
+        <span class="key-pill pwr">Power-Cycle Pedal (OFF → ON)</span>
       </div>
       <div class="dial-mode-box">
         <div class="dial-mode-label">Choose what turning the Round Dial controls on the Play Screen:</div>
@@ -421,8 +421,9 @@
       <div class="progress-wrap"><div class="progress-bar" id="wizProgress"></div></div>
       <div class="small" id="wizStatusText">To unlock installation, please complete: Step 1 (click "Connect &amp; Check Pedal" in UPDATE MODE) → Step 2 (click "Choose UpdateImage.rbin") → check the yellow acknowledgment box above.</div>
       <div class="wiz-done" id="wizDoneBox">
-        <strong>🎉 All Done! Your pedal is restarting into Play Mode.</strong><br>
-        You can safely close this browser tab now. Record a loop and turn the <strong>Round Dial</strong> on the Play Screen to adjust loop playback volume!
+        <strong>🎉 Flash 100% Complete &amp; Verified!</strong><br>
+        USB-MIDI has been safely closed so your browser stays responsive.<br>
+        <strong>Next step:</strong> Turn your pedal <strong>OFF</strong> and back <strong>ON</strong> to boot into Play Mode, then record a loop and turn the <strong>Round Dial</strong> to adjust loop playback volume!
       </div>
     </div>
 
@@ -703,6 +704,10 @@
       </button>
       <button id="btnCancelFlash" disabled>Abort Transfer</button>
     </div>
+    <label class="chk-row" style="margin-top:6px;">
+      <input type="checkbox" id="chkAutoReboot">
+      <span>Auto-reboot pedal after flash (<code>0xC1</code>) <span class="small">— disabled by default on Windows to prevent Chrome/Edge USB-MIDI freeze; power-cycle pedal manually instead</span></span>
+    </label>
 
     <div class="progress-wrap"><div class="progress-bar" id="flashProgress"></div></div>
     <div class="small" id="flashStatusText">Idle — connect USB-MIDI, run Dry-Run Probe, and load your stock firmware first.</div>
@@ -1374,25 +1379,27 @@
     bindSelectedPorts();
   }
 
-  function releaseMidiPorts(reason, skipNativeClose = false) {
+  async function releaseMidiPorts(reason, skipNativeClose = false) {
     // Cancel any pending SysEx waiters cleanly
     for (const w of sysexWaiters) clearTimeout(w.timer);
     sysexWaiters = [];
+    const prevIn = midiIn;
+    const prevOut = midiOut;
+    midiIn = null;
+    midiOut = null;
     try {
-      if (midiIn) {
-        midiIn.onmidimessage = null;
-        if (!skipNativeClose && midiIn.state === 'connected' && midiIn.connection === 'open') {
-          midiIn.close().catch(() => {});
+      if (prevIn) {
+        prevIn.onmidimessage = null;
+        if (!skipNativeClose && prevIn.state === 'connected' && prevIn.connection === 'open') {
+          await prevIn.close().catch(() => {});
         }
       }
     } catch (_) {}
     try {
-      if (midiOut && !skipNativeClose && midiOut.state === 'connected' && midiOut.connection === 'open') {
-        midiOut.close().catch(() => {});
+      if (prevOut && !skipNativeClose && prevOut.state === 'connected' && prevOut.connection === 'open') {
+        await prevOut.close().catch(() => {});
       }
     } catch (_) {}
-    midiIn = null;
-    midiOut = null;
     setBadge($('midiStatusBadge'), reason || 'USB-MIDI: Disconnected', 'warn');
     updateButtons();
   }
@@ -1606,16 +1613,31 @@
       log(`0xC8 ValidateRegion(1) PASSED (CRC=${hex32(verifiedCrc)})!`, 'ok');
       $('flashProgress').style.width = '100%';
       $('wizProgress').style.width = '100%';
-      $('flashStatusText').textContent = `SUCCESS! ${label} verified (${hex32(verifiedCrc)}). Rebooting pedal — if Windows Edge/Chrome freezes on USB reset, just reload this tab.`;
-      $('wizStatusText').textContent = `Verified 100% — restarting pedal now!`;
-      $('wizDoneBox').style.display = 'block';
       probedDevice.inBootloader = false;
-      setBadge($('pedalModeBadge'), 'Flash Verified — Rebooting', 'ok');
-      log(`=== FLASH COMPLETE: ${label} — sending 0xC1 Reboot ===`, 'ok');
-      // Let browser paint the green SUCCESS banner before USB disconnects
-      await new Promise(r => setTimeout(r, 150));
-      midiOut.send(buildRbinSysex(probedDevice.peripheralId, probedDevice.serialNum, new Uint8Array([0xC1])));
-      releaseMidiPorts('Rebooted — Reload tab if needed', true);
+
+      const autoReboot = $('chkAutoReboot').checked;
+      if (autoReboot) {
+        $('flashStatusText').textContent = `SUCCESS! ${label} verified (${hex32(verifiedCrc)}). Rebooting pedal into Play Mode...`;
+        $('wizStatusText').textContent = `Verified 100% — restarting pedal now!`;
+        $('wizDoneBox').innerHTML = `<strong>🎉 All Done! Your pedal is restarting into Play Mode.</strong><br>You can safely close this browser tab now. Record a loop and turn the <strong>Round Dial</strong> on the Play Screen to adjust loop playback volume!`;
+        $('wizDoneBox').style.display = 'block';
+        setBadge($('pedalModeBadge'), 'Flash Verified — Rebooting', 'ok');
+        log(`=== FLASH COMPLETE: ${label} — sending 0xC1 Reboot ===`, 'ok');
+        // Let browser paint the green SUCCESS banner before USB disconnects
+        await new Promise(r => setTimeout(r, 150));
+        midiOut.send(buildRbinSysex(probedDevice.peripheralId, probedDevice.serialNum, new Uint8Array([0xC1])));
+        await releaseMidiPorts('Rebooted — Reload tab if needed', true);
+      } else {
+        // Close WinMM MIDI ports cleanly WHILE the pedal is still connected & idle in UPDATE MODE.
+        // Skipping 0xC1 avoids the Windows 11 Chromium winmm.dll deadlock on sudden USB disconnect.
+        await releaseMidiPorts('Flash Complete — Safe to Power-Cycle Pedal', false);
+        $('flashStatusText').textContent = `SUCCESS! ${label} verified (${hex32(verifiedCrc)}). USB-MIDI closed cleanly — turn your pedal OFF and back ON to boot into Play Mode.`;
+        $('wizStatusText').textContent = `Verified 100%! USB-MIDI closed cleanly — now power-cycle your pedal (OFF → ON).`;
+        $('wizDoneBox').innerHTML = `<strong>🎉 Flash 100% Complete &amp; Verified!</strong><br>USB-MIDI has been safely closed so your browser stays responsive.<br><strong>Next step:</strong> Turn your pedal <strong>OFF</strong> and back <strong>ON</strong> (power-cycle) to boot into Play Mode, then record a loop and turn the <strong>Round Dial</strong> to adjust loop playback volume!`;
+        $('wizDoneBox').style.display = 'block';
+        setBadge($('pedalModeBadge'), 'Flash Verified — Power-Cycle Pedal', 'ok');
+        log(`=== FLASH COMPLETE: ${label} — USB-MIDI closed cleanly. Power-cycle your pedal (OFF → ON) to boot into Play Mode! ===`, 'ok');
+      }
     } catch (e) {
       log(`FLASH ERROR: ${e.message}. Pedal stays safely in UPDATE MODE — you can retry or Restore Stock.`, 'err');
       $('flashStatusText').textContent = `Error: ${e.message}`;
@@ -1802,6 +1824,9 @@
     e.preventDefault(); wiz2.classList.remove('drag');
     if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
   });
+
+  // Default Auto-Reboot OFF on Windows (avoids Chromium winmm.dll freeze on USB reset)
+  $('chkAutoReboot').checked = !/Win/i.test(navigator.userAgent || navigator.platform || '');
 
   // Upfront browser compatibility check (Safari / Firefox warning)
   if (!navigator.requestMIDIAccess) {
