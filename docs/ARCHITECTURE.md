@@ -3,7 +3,8 @@
 **Date:** December 2026  
 **Target Hardware:** Sheeran Looper+ (`HG09`, Peripheral ID `0x0763001E`)  
 **Target Firmware:** Application `v2.0.0.16` (Region 1) / Secondary Bootloader `v1.1.0.23` (Region 0)  
-**Status:** ✅ **Verified working on real hardware** (independent click-free loop playback volume via 360° encoder + auto-hiding `"LOOP VOL XX%"` LCD banner + MIDI CC `7`/`20`/`21` + configurable startup volume)
+**Engineering Workflow:** AI-assisted reverse engineering, ARMv7E-M Thumb-2 patching, and browser tool development using **Google Antigravity** (**Gemini**) + Ghidra MCP + Capstone verification  
+**Status:** ✅ **Verified working on real hardware** (independent click-free loop playback volume via Round Dial + auto-hiding `"LOOP VOL XX%"` / `"TRK A XX%"` LCD banner + MIDI CC `7`/`20`/`21` + configurable startup volume)
 
 ---
 

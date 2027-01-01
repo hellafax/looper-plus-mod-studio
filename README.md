@@ -2,6 +2,7 @@
 
 [![CI Verification](https://github.com/hellafax/looper-plus-mod-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/hellafax/looper-plus-mod-studio/actions/workflows/ci.yml)
 [![Launch Mod Studio](https://img.shields.io/badge/Launch-Sheeran%20Looper%2B%20Mod%20Studio-0ea5e9)](https://hellafax.github.io/looper-plus-mod-studio/)
+[![AI Assisted](https://img.shields.io/badge/AI--Assisted-Google%20Antigravity%20%2B%20Gemini-8b5cf6)](docs/METHODOLOGY.md)
 
 An unofficial, zero-install browser firmware patcher, dry-run probe, and stock recovery utility (**Sheeran Looper+ Mod Studio**) for the **Sheeran Looper+** (`v2.0.0.16`).
 
@@ -105,6 +106,12 @@ This verifies:
 * [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md) — End-to-end reverse-engineering & patching walkthrough (Hyper-V Linux VM + Windows test host, installer teardown, Thumb-2 patch design, and real-world bugs/fixes).
 * [`docs/WEB_APP_TEST_PLAN.md`](docs/WEB_APP_TEST_PLAN.md) — Executable test plan (`TC-01`–`TC-16`) covering unit sync, mocked-pedal browser E2E, fault injection, and real-hardware smoke checks.
 * [`docs/ROADMAP.md`](docs/ROADMAP.md) — Prioritized community wish list, Quick Hits, and risk/effort breakdown for future releases.
+
+---
+
+## AI-Assisted Engineering
+
+This project's firmware reverse engineering (Ghidra MCP analysis of the bootloader, audio DSP mixer, and UI hooks), ARMv7E-M Thumb-2 patch design (Capstone zero-gap verification), and self-contained browser utility (**Sheeran Looper+ Mod Studio**) were built with AI assistance using **Google Antigravity** and **Gemini**, paired with deterministic automated tests (`tests/verify_repo.py`) and physical hardware validation. See [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md) for the full workflow and prompts.
 
 ## License
 

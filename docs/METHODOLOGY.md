@@ -1,6 +1,6 @@
 # Reverse-Engineering & Patching Methodology
 
-This guide documents the end-to-end engineering process used to deconstruct the **Sheeran Looper+** (`v2.0.0.16`) firmware updater, audit bootloader recovery safety, map the real-time audio DSP and UI layers, and build a zero-install browser-based firmware patcher.
+This guide documents the end-to-end, AI-assisted engineering process—built in collaboration with **Google Antigravity** (powered by **Gemini**) paired with Ghidra MCP, Capstone, and physical hardware testing—used to deconstruct the **Sheeran Looper+** (`v2.0.0.16`) firmware updater, audit bootloader recovery safety, map the real-time audio DSP and UI layers, and build a zero-install browser-based firmware patcher.
 
 It is written for curious musicians, embedded engineers, and future community contributors who want to understand *how* the mod was built—and the real-world pitfalls encountered along the way.
 
@@ -8,9 +8,9 @@ It is written for curious musicians, embedded engineers, and future community co
 
 ## 1. Lab Environment & Safety Hygiene
 
-For this project, the analysis environment was split cleanly across two machines on a local network:
+For this project, the analysis environment was split cleanly across two machines on a local network, orchestrated with **Google Antigravity (Gemini)**:
 
-* **Analysis Host (Linux VM on a local-network Hyper-V server):** Accessed over SSH from the desktop. Hosted Ghidra (headless/MCP), Python 3, Capstone, `binwalk`, and local build/verification scripts.
+* **Analysis Host (Linux VM on a local-network Hyper-V server):** Accessed over SSH from the desktop. Hosted **Antigravity / Gemini** driving Ghidra (headless/MCP), Python 3, Capstone, `binwalk`, and local build/verification scripts.
 * **Hardware Test Host (Windows 11 Desktop):** Physically connected to the Sheeran Looper+ via USB-B and 9V DC wall power, running Microsoft Edge / Chrome for **Sheeran Looper+ Mod Studio** testing. *(No Python or compilers needed to be installed on the Windows desktop—the browser tool was served over a local SSH port forward: `ssh -L 8080:127.0.0.1:8080 <user>@<linux-vm>`.)*
 
 ### Ground Rules Established Up Front
